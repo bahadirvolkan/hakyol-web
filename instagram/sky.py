@@ -179,7 +179,10 @@ def card_reel(body, mp4, seed):
 # kareden ekranda; meal yazılır gibi harf harf belirir (11-26 kullanıcı: kelime kelime akış takibi zorlaştırıyordu).
 # Metin bir kez çizilir, harf konumları tarayıcıda ölçülür; maske harf harf açılır (Pillow, ham kareler ffmpeg'e).
 CPS = 16  # saniyede harf (Türkçe sessiz okumanın biraz altında: yazı okunarak takip edilsin)
-FLOW_LEAD, FLOW_HOLD = 0.5, 2.6
+FLOW_LEAD, FLOW_HOLD = 1.3, 2.6
+# 12-01 kullanıcı onayı: yazı akmadan önce ilk ~1 sn ortada kanca cümlesi (izleyici kaydırmadan dursun), sonra meal akar.
+HOOK_SECS = 1.1
+HOOKS = ["Bu {obj} bilmeyen kalmasın", "Sonuna kadar oku"]
 FLOW_CSS = """
 html,body{width:1080px;height:1920px;overflow:hidden}
 body{background:transparent!important;color:#F5F3EC;font-family:'Manrope',sans-serif;position:relative;text-shadow:0 2px 18px rgba(4,8,20,.8)}
@@ -193,6 +196,7 @@ body{background:transparent!important;color:#F5F3EC;font-family:'Manrope',sans-s
 .follow{position:static;margin-top:28px}
 .follow div{background:rgba(11,18,32,.55)}
 .send svg{width:64px;height:64px;margin-left:18px;vertical-align:-6px;color:#D4AF37}
+.hook{font-family:'Playfair Display',serif;font-size:80px;font-weight:700;color:#F2D58C;line-height:1.2}
 .shade{position:absolute;left:-200px;right:-200px;top:420px;bottom:560px;background:radial-gradient(ellipse at center,rgba(8,14,28,.62) 0%,rgba(8,14,28,.38) 50%,transparent 76%)}
 """
 # Önce sığdır (yazı küçülür), sonra her harfin kutusunu ölç: [[sol, üst, sağ, alt], ...] boşluklar hariç.
@@ -215,6 +219,10 @@ def flow_html(title, ref, meal, send, part, kicker="Hakyol"):
     big = "Her gün bir dua için takip edin." if dua else "Günlük ayetler için takip edin."
     foot = (f'<div class="box bot"><div class="ref">{html.escape(ref)}</div><div class="follow">'
             f'{small}<div>{big}{R.FOLLOW_SVG}</div></div></div>')
+    if part == "hook":
+        hook = R.pick(HOOKS, meal).format(obj="duayı" if dua else "ayeti")
+        return (f'<!doctype html><meta charset="utf-8"><style>{R.CSS}{FLOW_CSS}</style>'
+                f'<div class="box mid"><div class="hook">{html.escape(hook)}</div></div>')
     hide = ".meal{visibility:hidden}" if part == "base" else ".shade,.top,.bot{visibility:hidden}"
     return (f'<!doctype html><meta charset="utf-8"><style>{R.CSS}{FLOW_CSS}{hide}</style>{head}'
             f'<div class="box mid"><div class="meal">“{html.escape(meal)}”</div></div>{foot}{FLOW_JS}')
@@ -225,7 +233,7 @@ def flow_layers(title, ref, meal, send, stem, kicker="Hakyol"):
     import re as RE
     R.CACHE.mkdir(exist_ok=True)
     out = {}
-    for part in ("base", "text"):
+    for part in ("base", "text", "hook"):
         src, png = R.CACHE / f"{stem}-{part}.html", R.CACHE / f"{stem}-{part}.png"
         src.write_text(flow_html(title, ref, meal, send, part, kicker))
         args = [R.chrome(), "--headless=new", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1",
@@ -235,7 +243,7 @@ def flow_layers(title, ref, meal, send, stem, kicker="Hakyol"):
         if part == "text":
             dom = subprocess.run(args + ["--dump-dom", f"file://{src}"], check=True, capture_output=True, text=True).stdout
             rects = J.loads(html.unescape(RE.search(r'<pre id="rects"[^>]*>(.*?)</pre>', dom, RE.S).group(1)))
-    return out["base"], out["text"], rects
+    return out["base"], out["text"], rects, out["hook"]
 
 
 def flow_secs(meal):
@@ -244,10 +252,11 @@ def flow_secs(meal):
 
 def flow_reel(title, ref, meal, send, mp4, seed, kicker="Hakyol"):
     from PIL import Image, ImageDraw
-    base, text, rects = flow_layers(title, ref, meal, send, mp4.stem, kicker)
+    base, text, rects, hook = flow_layers(title, ref, meal, send, mp4.stem, kicker)
     secs = flow_secs(meal)
     txt = Image.open(text).convert("RGBA")
     clear = Image.new("RGBA", txt.size, (0, 0, 0, 0))
+    hook_frame = Image.open(hook).convert("RGBA").tobytes()
     mask = Image.new("L", txt.size, 0)
     draw = ImageDraw.Draw(mask)
     bg = background(seed, R.CACHE / "sky")
@@ -275,7 +284,7 @@ def flow_reel(title, ref, meal, send, mp4, seed, kicker="Hakyol"):
                 draw.rectangle([left - 6, top - 4, right + 3, bottom + 4], fill=255)  # italik taşma payı
             shown = want
             frame = Image.composite(txt, clear, mask).tobytes()
-        proc.stdin.write(frame)
+        proc.stdin.write(hook_frame if f / 30 < HOOK_SECS else frame)
     proc.stdin.close()
     if proc.wait():
         raise RuntimeError("ffmpeg akan pasaj")

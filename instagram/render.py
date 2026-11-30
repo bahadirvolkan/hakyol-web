@@ -82,6 +82,9 @@ CAPTION_FOLLOW = [
 ]
 
 
+FOLLOW_LINES_OLD = {c.format(tur=t) for c in CARD_FOLLOW if "takip" in c.lower() for t in ("ayet", "hadis")}
+
+
 def pick(options, seed):
     return options[zlib.crc32(seed.encode()) % len(options)]
 
@@ -234,6 +237,19 @@ html,body{height:1920px}
 # Feather Icons (MIT): send, user-plus
 SEND_SVG = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
             '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>')
+# Feather Icons (MIT): bookmark
+SAVE_SVG = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>')
+# 12-01 kullanıcı onayı: tek ayet/hadis/dua kartında üst satır ve takip kutusu dönüşümlü.
+SHARE_LINES = [
+    "Bu {obj} en sevdiklerine gönder.",
+    "Bu {obj} 3 kişiye gönder, hayrına ortak ol.",
+    "Kaydet, akşam yine oku.",
+]
+FOLLOW_LINES = [
+    "Her gün bir {tur} için takip edin.",
+    "Takip edin, yarın yeni bir {tur}.",
+]
 FOLLOW_SVG = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'
               '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/>'
               '<line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>')
@@ -261,8 +277,13 @@ def page(body, story=False):
     # takip kutusunda kişi+ simgesi (paylaşım 1/1000 izlenmeydi; yayılma için gönderme gerekiyor). Simgeler SVG, emoji yok.
     send = SEND_SVG if specific and "Sizin Duanız" not in body else ""
     if send:
-        small = "Bu duayı en sevdiklerine gönder." if "Kur'an'daki Dualar" in body or "Kur&#x27;an&#x27;daki Dualar" in body \
-            else f"Bu {tur}i en sevdiklerine gönder."
+        # 12-01 kullanıcı: paylaşım ve takibi teşvik eden sloganlar dönüşümlü (karta göre sabit seçim).
+        obj = "duayı" if "Kur'an'daki Dualar" in body or "Kur&#x27;an&#x27;daki Dualar" in body else f"{tur}i"
+        small = pick(SHARE_LINES, body).format(obj=obj)
+        if small.startswith("Kaydet"):
+            send = SAVE_SVG
+        if big in FOLLOW_LINES_OLD:  # dua (Âmin) ve sabah kutuları olduğu gibi kalır
+            big = pick(FOLLOW_LINES, body[::-1]).format(tur=tur)
     # 11-23 test A: hedefli paylaşım duası; kart gövdesindeki <!--send:...--> satırı ("Bu duayı annene, babana gönder.").
     target = re.search(r"<!--send:(.+?)-->", body)
     if target:

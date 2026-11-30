@@ -29,6 +29,25 @@ TSI = timezone(timedelta(hours=3))
 PREFIXES = ("Kur'an'daki dualar.", "Hayırlı sabahlar, hayırlı işler.", "Hayırlı Cumalar.")
 
 
+# 12-01 kullanıcı onayı: açıklamanın ilk satırı paylaşım çağrısı (Instagram "devamı"ndan önce görünsün).
+# Yalnız yayın anında eklenir; published() geri soyar, böylece tekrar anahtarı ve günlük sayaçlar (startswith) değişmez.
+CAPTION_CTA = ["Gönder simgesine dokun, bu {obj} sevdiğine ilet.", "Bu {obj} bir sevdiğine gönder, hayrına ortak ol."]
+CTA_RE = re.compile(r"^(Gönder simgesine dokun, bu \w+ sevdiğine ilet\.|Bu \w+ bir sevdiğine gönder, hayrına ortak ol\.)\n\n")
+
+
+def with_cta(item):
+    cap = item["caption"]
+    if item.get("slot") == "gonder" or cap.startswith("Bu duayı "):  # başlığı zaten "Bu duayı annene gönder"
+        return cap
+    obj = ("duayı" if item.get("slot") == "dua" or cap.startswith("Kur'an'daki dualar") else
+           "hadisi" if "Hadis-i Şerif" in cap.split("\n\n")[0] else "ayeti" if " ayet" in cap else "hatırlatmayı")
+    return f"{R.pick(CAPTION_CTA, cap).format(obj=obj)}\n\n{cap}"
+
+
+def strip_cta(caption):
+    return CTA_RE.sub("", caption, count=1)
+
+
 def key(caption):
     """Aynı ayet/hadis farklı açıklama kalıbıyla (eski/yeni CTA, sabah, dua) ikinci kez paylaşılmasın: ilk içerik paragrafı."""
     paras = [p for p in caption.strip().split("\n\n") if p.strip() not in PREFIXES]
@@ -44,7 +63,7 @@ def published():
     for _ in range(3):
         page = P.call("GET", f"{P.IG_USER}/media", **params)
         for m in page["data"]:
-            cap = (m.get("caption") or "").strip()
+            cap = strip_cta((m.get("caption") or "").strip())
             keys.add(key(cap))
             if tsi(m["timestamp"]).date() == now.date() and m.get("media_product_type") == "REELS":
                 today.append(cap)
@@ -186,7 +205,7 @@ def main():
     tree = subprocess.run(["git", "mktree"], cwd=R.ROOT, input=f"100644 blob {blob}\t{mp4.name}\n", capture_output=True, text=True, check=True).stdout.strip()
     commit = subprocess.run(["git", "commit-tree", tree, "-m", f"media {mp4.name}"], cwd=R.ROOT, capture_output=True, text=True, check=True).stdout.strip()
     subprocess.run(["git", "push", "-fq", "origin", f"{commit}:refs/heads/ig-bulk"], cwd=R.ROOT, check=True)
-    publish(f"{RAW}/{mp4.name}", item["caption"], item["id"], item["kind"], thumb)
+    publish(f"{RAW}/{mp4.name}", with_cta(item), item["id"], item["kind"], thumb)
 
 
 def publish(url, caption, item_id, kind, thumb=1000):
