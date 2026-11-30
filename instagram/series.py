@@ -90,6 +90,18 @@ TEST_B = [
 ]
 FLOW_MAX_WORDS = 72  # ~27 sn
 
+# 11-30 kullanıcı: 14 reels'in en az 4'ü "Bu duayı annene/babana/oğluna gönder" gibi göndermeye teşvik eden dua reels'i
+# (harf harf, doğa/su/cami arka planı). (anahtar, hedef). Hedef duanın anlamına uygun; meal Diyanet (Quran.com 77), elle yazılmaz.
+GONDER = [
+    ("17:24", "annene"), ("25:74", "eşine"), ("14:40", "oğluna"), ("21:83", "hasta bir yakınına"),
+    ("2:201", "en sevdiğine"), ("14:41", "babana"), ("59:10", "kardeşine"), ("28:24", "iş arayan bir dostuna"),
+    ("27:19", "annene"), ("18:10", "oğluna"), ("21:87", "sıkıntıdaki bir dostuna"), ("3:8", "en sevdiğine"),
+    ("71:28", "babana"), ("37:100", "evlat bekleyen birine"), ("20:114", "okuyan bir gence"), ("40:8", "ailene"),
+    ("46:15", "annene"), ("3:38", "evlat bekleyen birine"), ("17:80", "yeni işe başlayan birine"), ("7:23", "en sevdiğine"),
+    ("14:35", "oğluna"), ("23:29", "yeni evine taşınan birine"), ("3:35", "anne olacak birine"), ("17:24", "babana"),
+    ("2:286", "en sevdiğine"), ("7:126", "zor günler geçiren birine"), ("12:101", "en sevdiğine"), ("66:8", "en sevdiğine"),
+]
+
 
 def test_items():
     a, b = [], []
@@ -114,6 +126,25 @@ def test_items():
         b.append({"kind": "flow", "slot": "test", "test": "B", "title": title, "ref": ref(k), "meal": m, "send": send,
                   "caption": cap(f"{title} ({ref(k).split(' Suresi ')[-1] if 'Suresi' in title else ref(k)}).\n\n{c}\n\n{send}" if again else f"{title}.\n\n{c}\n\n{send}", R.TAGS["ayet"])})
     return a, b
+
+
+def gonder_items():
+    out = []
+    for k, who in GONDER:
+        last = f"{k.split(':')[0]}:{k.split('-')[-1].split(':')[-1]}"
+        if merged(k) or merged(last):
+            print(f"ELENDİ gönder {k}: birleşik meal")
+            continue
+        m = " ".join(dict.fromkeys(v[1] for v in R.verses(k)))
+        if len(m.split()) > FLOW_MAX_WORDS:
+            print(f"ELENDİ gönder {k}: uzun")
+            continue
+        send = f"Bu duayı {who} gönder"
+        c = f"“{m}”\n({ref(k)}, Diyanet İşleri meali)"
+        out.append({"kind": "flow", "slot": "gonder", "title": send, "kicker": "Kur'an'dan bir dua", "ref": ref(k), "meal": m,
+                    "send": AMIN, "caption": cap(f"{send} ({ref(k)}).\n\n{c}\n\n{AMIN}",
+                                                 "#dua #kurandakidualar #rabbena #amin #ayet #kuran #islam #müslüman #hakyol")})
+    return out
 
 
 # Kırk Hadis: Peygamberimizin sözü kısa ve tek başına anlaşılır olanlar. Kısas/had içerenler ve
@@ -239,7 +270,7 @@ def main():
             queue.append(hadis.pop(0))
     queue += sabah
     test_a, test_b = test_items()
-    queue += test_a + test_b  # bulk.py günde 2 test seçer, A/B sırası güne göre
+    queue += test_a + test_b + gonder_items()  # 11-30: A kullanılmıyor; B harf harf pasaj, gonder: bulk.PLAN
     for n, q in enumerate(queue):
         q["id"] = f"q{n:03d}"
     (HERE / "queue.json").write_text(json.dumps(queue, ensure_ascii=False, indent=0))

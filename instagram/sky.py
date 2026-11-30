@@ -91,6 +91,15 @@ def build(source, start, crop_x, key, mp4, kicker="Hayırlı Cumalar"):
 # (bulk öğesinin gövdesi) üç şeffaf katman olarak üstüne biner: başlık, ayet/meal, kaynak + takip.
 SKY_RAW = "https://raw.githubusercontent.com/bahadirvolkan/hakyol-web/ig-sky"
 BACKGROUNDS = [f"bg{i:02d}" for i in range(1, 11)]
+# 11-30 kullanıcı: arka planı çeşitlendir. Uygulamanın kart zeminleri (hakyol/marketing/kart-zeminleri: cami, su, doğa;
+# Unsplash License) yavaş yakınlaşmayla 10 sn klip + Mixkit şelale/akarsu videoları (Mixkit Free License). Hepsine
+# yukarıdan aşağı koyulaşan karartma işli (media/bg2, grad.png); bu yüzden üstteki lacivert örtü daha hafif.
+BACKGROUNDS += [f"cami-{i}" for i in range(1, 9)] + [f"su-{i}" for i in (1, 2, 3, 4, 5, 6, 8)] + [f"doga-{i}" for i in range(1, 9)]
+BACKGROUNDS += [f"v{i}" for i in (10993, 11060, 11185, 14319, 1710, 18162, 19501)]
+
+
+def dim(bg):
+    return 0.28 if bg.stem.startswith("bg") else 0.20
 CARD_CSS = """
 html,body{background:transparent!important}.pattern{display:none}
 body{text-shadow:0 2px 18px rgba(4,8,20,.8)}
@@ -145,7 +154,7 @@ def compose(bg, layers, mp4, seed, secs=CARD_SECS):
     for p in layers:
         inputs += ["-loop", "1", "-framerate", "30", "-t", str(secs), "-i", str(p)]
     inputs += ["-ss", f"{a_start:.1f}", "-t", str(secs), "-i", str(track)]
-    fc = f"[0:v]drawbox=c=0x0B1220@0.28:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
+    fc = f"[0:v]drawbox=c=0x0B1220@{dim(bg)}:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
     last = "bg"
     for i in range(len(layers)):
         fc += f"[{last}][{i + 1}:v]overlay=0:0[v{i}];"
@@ -180,6 +189,7 @@ body{background:transparent!important;color:#F5F3EC;font-family:'Manrope',sans-s
 .ref{font-size:26px;color:#E6E9F0;margin-top:0}
 .follow{position:static;margin-top:28px}
 .follow div{background:rgba(11,18,32,.55)}
+.send svg{width:64px;height:64px;margin-left:18px;vertical-align:-6px;color:#D4AF37}
 .shade{position:absolute;left:-200px;right:-200px;top:420px;bottom:560px;background:radial-gradient(ellipse at center,rgba(8,14,28,.62) 0%,rgba(8,14,28,.38) 50%,transparent 76%)}
 """
 # Önce sığdır (yazı küçülür), sonra her harfin kutusunu ölç: [[sol, üst, sağ, alt], ...] boşluklar hariç.
@@ -191,25 +201,30 @@ out.push([Math.floor(b.left),Math.floor(b.top),Math.ceil(b.right),Math.ceil(b.bo
 var p=document.createElement('pre');p.id='rects';p.textContent=JSON.stringify(out);document.body.appendChild(p);p.style.display='none'})</script>"""
 
 
-def flow_html(title, ref, meal, send, part):
-    """part: "base" (meal gizli) ya da "text" (yalnız meal)."""
-    head = (f'<div class="shade"></div><div class="box top"><div class="kicker">Hakyol</div>'
-            f'<div class="title">{html.escape(title)}</div></div>')
+def flow_html(title, ref, meal, send, part, kicker="Hakyol"):
+    """part: "base" (meal gizli) ya da "text" (yalnız meal). kicker "Hakyol" dışındaysa gönder reels'i (11-30):
+    başlık "Bu duayı annene gönder" + gönder simgesi; altta Âmin daveti ve dua takibi."""
+    dua = kicker != "Hakyol"
+    icon = f'<span class="send">{R.SEND_SVG}</span>' if dua else ""
+    head = (f'<div class="shade"></div><div class="box top"><div class="kicker">{html.escape(kicker)}</div>'
+            f'<div class="title">{html.escape(title)}{icon}</div></div>')
+    small = f"<p>{html.escape(send)}</p>" if dua else f"<p>{html.escape(send)}{R.SEND_SVG}</p>"
+    big = "Her gün bir dua için takip edin." if dua else "Günlük ayetler için takip edin."
     foot = (f'<div class="box bot"><div class="ref">{html.escape(ref)}</div><div class="follow">'
-            f'<p>{html.escape(send)}{R.SEND_SVG}</p><div>Günlük ayetler için takip edin.{R.FOLLOW_SVG}</div></div></div>')
+            f'{small}<div>{big}{R.FOLLOW_SVG}</div></div></div>')
     hide = ".meal{visibility:hidden}" if part == "base" else ".shade,.top,.bot{visibility:hidden}"
     return (f'<!doctype html><meta charset="utf-8"><style>{R.CSS}{FLOW_CSS}{hide}</style>{head}'
             f'<div class="box mid"><div class="meal">“{html.escape(meal)}”</div></div>{foot}{FLOW_JS}')
 
 
-def flow_layers(title, ref, meal, send, stem):
+def flow_layers(title, ref, meal, send, stem, kicker="Hakyol"):
     import json as J
     import re as RE
     R.CACHE.mkdir(exist_ok=True)
     out = {}
     for part in ("base", "text"):
         src, png = R.CACHE / f"{stem}-{part}.html", R.CACHE / f"{stem}-{part}.png"
-        src.write_text(flow_html(title, ref, meal, send, part))
+        src.write_text(flow_html(title, ref, meal, send, part, kicker))
         args = [R.chrome(), "--headless=new", "--no-sandbox", "--hide-scrollbars", "--force-device-scale-factor=1",
                 "--default-background-color=00000000", "--window-size=1080,1920", "--virtual-time-budget=5000"]
         subprocess.run(args + [f"--screenshot={png}", f"file://{src}"], check=True, capture_output=True)
@@ -224,9 +239,9 @@ def flow_secs(meal):
     return round(FLOW_LEAD + len(meal.replace(" ", "")) / CPS + FLOW_HOLD, 1)
 
 
-def flow_reel(title, ref, meal, send, mp4, seed):
+def flow_reel(title, ref, meal, send, mp4, seed, kicker="Hakyol"):
     from PIL import Image, ImageDraw
-    base, text, rects = flow_layers(title, ref, meal, send, mp4.stem)
+    base, text, rects = flow_layers(title, ref, meal, send, mp4.stem, kicker)
     secs = flow_secs(meal)
     txt = Image.open(text).convert("RGBA")
     clear = Image.new("RGBA", txt.size, (0, 0, 0, 0))
@@ -239,7 +254,7 @@ def flow_reel(title, ref, meal, send, mp4, seed):
                                capture_output=True, text=True, check=True).stdout)
     a_start = rnd.uniform(5, dur - secs - 5)
     # 10 sn'lik gökyüzü klibi yarı hızda (20 sn) ve döngüde: uzun pasajda da arka plan akar.
-    fc = (f"[0:v]setpts=2.0*PTS,fps=30,drawbox=c=0x0B1220@0.30:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
+    fc = (f"[0:v]setpts=2.0*PTS,fps=30,drawbox=c=0x0B1220@{dim(bg) + 0.02:.2f}:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
           f"[bg][1:v]overlay=0:0[b];[b][2:v]overlay=0:0,format=yuv420p[v];"
           f"[3:a]loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.6,afade=t=out:st={secs - 1.2}:d=1.2,aresample=44100[a]")
     proc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", str(bg),

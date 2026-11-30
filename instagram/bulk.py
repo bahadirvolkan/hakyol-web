@@ -69,6 +69,12 @@ def choose(queue, keys, today, hour):
             sabah = next((q for q in fresh if q.get("slot") == "sabah"), None)
             if sabah:
                 return sabah
+    # 11-30 kullanıcı: günde en az 4 "Bu duayı annene/babana/oğluna gönder" reels'i (series.GONDER, harf harf);
+    # gün içine yayılır: 09, 13, 17 ve 21'den sonra birer tane.
+    gonder = [q for q in fresh if q.get("slot") == "gonder"]
+    sent = sum(c.startswith("Bu duayı ") for c in today)
+    if gonder and sent < sum(hour >= h for h in (9, 13, 17, 21)):
+        return gonder[0]
     # 11-23 test (kullanıcı onayı): günde 2 test reels'i, 13:00'ten sonra ilki, 19:00'dan sonra ikincisi.
     # A (hedefli paylaşım duası) ve B (akan uzun pasaj) sırası güne göre değişir: saat etkisi iki teste eşit dağılsın.
     tests = [q for q in fresh if q.get("slot") == "test" and q.get("test") == "B"]
@@ -77,8 +83,8 @@ def choose(queue, keys, today, hour):
     if tests and ((hour >= 13 and done < 1) or (hour >= 19 and done < 2)):
         # 11-28: A durdu (paylaşım 0,7/1k, normalin altı); yalnız B (harf harf).
         return next((q for q in tests if q["test"] == "B"), None) or next(
-            (q for q in fresh if q.get("slot") not in ("sabah", "test")), None)
-    return next((q for q in fresh if q.get("slot") not in ("sabah", "test")), None)
+            (q for q in fresh if q.get("slot") not in ("sabah", "test", "gonder")), None)
+    return next((q for q in fresh if q.get("slot") not in ("sabah", "test", "gonder")), None)
 
 
 def pack_video(cards, mp4, seed):
@@ -158,7 +164,7 @@ def main():
     thumb = 1000
     if item["kind"] == "flow":
         import sky
-        _, secs = sky.flow_reel(item["title"], item["ref"], item["meal"], item["send"], mp4, item["id"])
+        _, secs = sky.flow_reel(item["title"], item["ref"], item["meal"], item["send"], mp4, item["id"], item.get("kicker", "Hakyol"))
         thumb = int((secs - 1) * 1000)  # kapak: metnin tamamı
         print("akan pasaj", item["id"], secs, "sn")
     elif item["kind"] == "pack":
