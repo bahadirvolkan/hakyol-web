@@ -205,6 +205,11 @@ document.fonts.ready.then(function(){
   var w=document.querySelector('.wrap'),m=document.querySelector('.meal'),a=document.querySelector('.ar');
   // Ortalanmış flex içerik taşınca scrollHeight artmaz; içeriği padding'li alana göre ölç.
   var inner=w.firstElementChild;
+  // 12-01: takip kutusu iki satıra kayınca yukarı uzar; içerik alanının altını kutunun gerçek üst kenarına çek
+  // (kaynak satırı "en sevdiklerine gönder" satırının üstüne biniyordu).
+  var f=document.querySelector('.follow');
+  if(f){var need=w.getBoundingClientRect().bottom-(f.getBoundingClientRect().top-36);
+    if(need>parseFloat(getComputedStyle(w).paddingBottom))w.style.paddingBottom=need+'px';}
   function over(){var cs=getComputedStyle(w);return inner.offsetHeight>w.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}
   for(var i=0;i<60&&over();i++){
     if(m&&parseFloat(getComputedStyle(m).fontSize)>30)m.style.fontSize=(parseFloat(getComputedStyle(m).fontSize)-2)+'px';
