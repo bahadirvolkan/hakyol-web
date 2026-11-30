@@ -25,7 +25,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install pillow && sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: ffmpeg kur (Ubuntu aynası ara sıra 404 verir, 3 deneme)
+        run: |
+          pip install pillow
+          for i in 1 2 3; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq --fix-missing ffmpeg >/dev/null && break
+            echo "apt denemesi $i başarısız"; sleep 20
+          done
+          ffmpeg -version | head -1
 
       - name: Cuma reels'i
         env:
