@@ -96,6 +96,9 @@ BACKGROUNDS = [f"bg{i:02d}" for i in range(1, 11)]
 # yukarıdan aşağı koyulaşan karartma işli (media/bg2, grad.png); bu yüzden üstteki lacivert örtü daha hafif.
 BACKGROUNDS += [f"cami-{i}" for i in range(1, 9)] + [f"su-{i}" for i in (1, 2, 3, 4, 5, 6, 8)] + [f"doga-{i}" for i in range(1, 9)]
 BACKGROUNDS += [f"v{i}" for i in (10993, 11060, 11185, 14319, 1710, 18162, 19501)]
+# 12-01 kullanıcı: daha çok su (şelale, dere, akarsu, damla). Yalnız "Mixkit Stock Video Free License" olanlar (KAYNAKLAR-bg2.md).
+BACKGROUNDS += [f"v{i}" for i in (2186, 25542, 50566, 572, 523, 51600, 51665, 51599, 51596, 51598, 51601, 529,
+                                  4374, 50137, 51590, 570, 51592, 106, 18312, 2206, 2208, 3897, 51033, 2716)]
 
 
 def dim(bg):
