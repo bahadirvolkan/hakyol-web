@@ -36,8 +36,9 @@ def key(caption):
 
 
 def published():
-    """Son ~300 gönderi: (içerik anahtarları, bugün TSİ yayınlananların açıklamaları)."""
-    keys, today, params = set(), [], {"fields": "caption,timestamp", "limit": 100}
+    """Son ~300 gönderi: (içerik anahtarları, bugün TSİ yayınlanan REELS'lerin açıklamaları).
+    11-29: hediye kampanyası görsel/karusel gönderileri de sayılınca günlük 4 sınırı dolu sanıldı, 2 reels atlandı."""
+    keys, today, params = set(), [], {"fields": "caption,timestamp,media_product_type", "limit": 100}
     tsi = lambda ts: datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S%z").astimezone(TSI)
     now = datetime.now(TSI)
     for _ in range(3):
@@ -45,7 +46,7 @@ def published():
         for m in page["data"]:
             cap = (m.get("caption") or "").strip()
             keys.add(key(cap))
-            if tsi(m["timestamp"]).date() == now.date():
+            if tsi(m["timestamp"]).date() == now.date() and m.get("media_product_type") == "REELS":
                 today.append(cap)
         after = page.get("paging", {}).get("cursors", {}).get("after")
         if not page.get("paging", {}).get("next") or not after:
