@@ -275,8 +275,10 @@ tr.today td{background:var(--gold-soft);color:var(--gold-text)}
 footer{margin-top:40px;border-top:1px solid var(--card-border);padding:20px 0 32px;font-size:13px;color:var(--text-faint)}
 footer a{color:var(--text-soft);margin-right:14px}
 .disc{font-size:12px;color:var(--text-faint);margin-top:10px}
-.ig{margin:28px 0 0;padding:14px 16px;border:1px solid var(--card-border);border-radius:12px;font-size:15px;color:var(--text-soft);text-align:center}
-.ig a{font-weight:700}
+.ig{margin:0 0 24px;padding:14px 16px;border:1px solid var(--card-border);border-radius:14px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.ig p{margin:0;font-size:15px;color:var(--text-soft)}
+.ig strong{color:var(--text)}
+.ig a{flex:none;font-weight:700;font-size:14px;color:#241a04;background:var(--gold);border-radius:999px;padding:8px 16px;text-decoration:none}
 .city-search{position:relative;margin:0 0 22px}.city-search input{width:100%;min-height:48px;border:1px solid var(--card-border);border-radius:12px;background:var(--card);color:var(--text);font:16px var(--sans);padding:11px 14px;outline:none}.city-search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
 .city-search-results{position:absolute;z-index:20;inset-inline:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--card-border);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35);overflow:hidden}.city-search-results:empty{display:none}.city-search-results a{display:block;padding:10px 14px;color:var(--text);text-decoration:none}.city-search-results a[aria-selected="true"],.city-search-results a:hover{background:var(--gold-soft)}.city-search-results span{color:var(--text-faint)}
 @media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr)}.cell .t{font-size:20px}
@@ -323,6 +325,11 @@ function cta(place, campaign) {
 <p>Hakyol vakit girince ezan sesiyle haber verir. Kıble pusulası, Kur'an-ı Kerim, zikirmatik ve Kâbe canlı yayını da içinde.</p>
 <div class="btns"><a href="${esc(s.appStore)}" target="_blank" rel="noopener">App Store'dan indir</a><a href="${esc(s.play)}" target="_blank" rel="noopener">Google Play'den indir</a></div>
 </div>`;
+}
+
+// 12-01: Instagram takip şeridi vakitlerin ve uygulama kutusunun hemen altında (eskiden sayfa sonundaydı, görünmüyordu).
+function igStrip() {
+  return `<div class="ig"><p><strong>Her gün bir ayet, bir dua.</strong> Instagram'da @hakyol.app</p><a href="https://www.instagram.com/hakyol.app/" target="_blank" rel="noopener">Takip et</a></div>`;
 }
 
 function todayBox(r) {
@@ -414,7 +421,6 @@ ${ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script
 <main class="wrap">
 <div class="crumbs">${crumbHtml}</div>
 ${body}
-<p class="ig">Günlük ayet ve hadisler için Instagram'da takip edin: <a href="https://www.instagram.com/hakyol.app/" rel="noopener">@hakyol.app</a></p>
 </main>
 <footer><div class="wrap">
 <a href="/">Hakyol</a><a href="${BASE_PATH}/">Namaz vakitleri</a><a href="${imsakiyePath}">${esc(imsakiyeName)}</a><a href="/sitenize-ekleyin/">Sitenize ekleyin</a><a href="/privacy-policy.html">Gizlilik Politikası</a><a href="/kvkk-aydinlatma-metni.html">KVKK</a><a href="https://www.instagram.com/hakyol.app/" rel="noopener">Instagram</a>
@@ -446,6 +452,7 @@ ${note ? `<p class="note">${esc(note)}</p>` : ""}
 ${todayBox(r)}
 <div class="a2hs" data-a2hs data-place="${esc(place)}" hidden></div>
 ${cta(place, campaign)}
+${igStrip()}
 <h2 class="sec">${esc(place)} ${DAYS_SHOWN} günlük namaz vakitleri</h2>
 ${monthTable(rows)}
 <p class="prose">${esc(place)} için ezan saatleri Diyanet İşleri Başkanlığı'nın yayımladığı vakitlerdir. ${country ? `${esc(place)} için` : esc(loc(place))} bugün ezan saatleri şöyle: imsak ${r[1]}, güneş ${r[2]}, öğle ${r[3]}, ikindi ${r[4]}, akşam ${r[5]}, yatsı ${r[6]}. Tablodaki öbür günlerin vakitleri de Diyanet takvimiyle aynıdır.</p>
