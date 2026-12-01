@@ -254,6 +254,10 @@ def arg(name, default):
 if __name__ == "__main__":
     # GitHub saatlik cron'u güvenilmez (çoğu tetik düşüyor); bir çalışma aralıklı birkaç reels atar.
     count, gap = arg("--count", 1), arg("--gap", 0)
+    # 12-01 kullanıcı onayı: 3 günlük deneme, günde ~20 reels (07-02 penceresi 19 sa / 20 ≈ 57 dk döngü).
+    # 4 Aralık'tan itibaren kendiliğinden eski aralığa (~14/gün) döner; sonuca göre 28'e çıkılabilir.
+    if "2026-12-01" <= datetime.now(TSI).strftime("%Y-%m-%d") <= "2026-12-03" and gap > 3300:
+        gap = 3300
     for i in range(count):
         if i:
             time.sleep(gap)
