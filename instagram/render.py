@@ -343,8 +343,8 @@ def post_for(d):
     return body, f"{cap}\n\n{follow_caption(cap)}\n\n{CTA}\n\n{TAGS['ayet']}"
 
 
-CAMPAIGN = "18040455986900331"
-CAMPAIGN_DAYS = (date(2026, 11, 20), date(2026, 11, 25))
+CAMPAIGN = "18353685235248704"  # 12-01 Üç Aylar Hediyesi
+CAMPAIGN_DAYS = (date(2026, 12, 2), date(2026, 12, 17))
 DUA_WORDS = re.compile(r"rab|allah|mevla|amin|eyle|nasip|kabul|bagisla|affet|olsun|kil")
 
 

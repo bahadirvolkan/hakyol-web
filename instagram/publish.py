@@ -75,9 +75,10 @@ def main():
             return
 
     url = f"{RAW}/{name}.mp4"
-    # Hediye kampanyası (11-19..25, kullanıcı onayı): her gün 1. hikâye kampanya kartı (ig-campaign dalı).
-    if story and sys.argv[sys.argv.index("--story") + 1] == "1" and date(2026, 11, 20) <= d <= date(2026, 11, 25):
-        url = "https://raw.githubusercontent.com/bahadirvolkan/hakyol-web/ig-campaign/hediye.mp4"
+    # Hediye kampanyası: her gün 1. hikâye kampanya videosu (ig-campaign dalı). 11-20..25 seccade; 12-02..17 Üç Aylar
+    # (1 gram altın, kura yok; 12-01 kullanıcı onayı).
+    if story and sys.argv[sys.argv.index("--story") + 1] == "1" and date(2026, 12, 2) <= d <= date(2026, 12, 17):
+        url = "https://raw.githubusercontent.com/bahadirvolkan/hakyol-web/ig-campaign/ucaylar.mp4"
     for _ in range(10):  # raw.githubusercontent push'tan hemen sonra 404 verebilir
         try:
             urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20)

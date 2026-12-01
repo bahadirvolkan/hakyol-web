@@ -23,15 +23,16 @@ ME = "hakyol.app"
 MAX_PER_RUN = 15
 # Hediye kampanyası (11-19..25): bu gönderideki her dua yorumuna "Âmin" (11-20 kullanıcı onayı). Gönderi
 # sabitli ama son 25 gönderinin dışına düşer, ayrıca taranır. Yalnız etiket ya da soru olan yorum cevapsız.
-CAMPAIGN = "18040455986900331"
+CAMPAIGN = "18353685235248704"  # 12-01 Üç Aylar Hediyesi (eski: 18040455986900331, 11-19..25)
 CAMPAIGN_REPLY = "Âmin. Allah kabul etsin."
 MENTION = re.compile(r"@[\w.]+")
 
 
 # 11-20 kullanıcı: öne çıkarılan gönderide yorum sabitlenemiyor; her 10 katılımcı yorumunda katılım notu yeniden yazılır.
 NOTE_PREFIX = "Katılım notu:"
-NOTE = ("Katılım notu: Yoruma duanızı yazın; bu duayı kime ediyorsanız onu etiketleyin, duanız ona ulaşsın. "
-        "Uygulamayı indirmek isteğe bağlıdır, katılım şartı değildir. Gelen dualardan bazılarını isimsiz olarak hikâyemizde paylaşıyoruz.")
+NOTE = ("Katılım notu: Yoruma duanızı yazın ve 3 sevdiğinizi etiketleyin. Çekiliş değildir, kura yoktur; "
+        "17 Aralık 23.59'da en çok kalp alan dua kazanır. Kısa ya da kopyalanmış dualar değerlendirilmez. "
+        "Gelen dualardan bazılarını isimsiz olarak hikâyemizde paylaşıyoruz.")
 
 
 def campaign_note(comments, dry=False):
