@@ -280,6 +280,8 @@ def page(body, story=False):
         # 12-01 kullanıcı: paylaşım ve takibi teşvik eden sloganlar dönüşümlü (karta göre sabit seçim).
         obj = "duayı" if "Kur'an'daki Dualar" in body or "Kur&#x27;an&#x27;daki Dualar" in body else f"{tur}i"
         small = pick(SHARE_LINES, body).format(obj=obj)
+        if "Kandili</div>" in body:  # kandil mesajı kartı (series.KANDIL)
+            small = "Bu kandil mesajını sevdiklerine gönder."
         if small.startswith("Kaydet"):
             send = SAVE_SVG
         if big in FOLLOW_LINES_OLD:  # dua (Âmin) ve sabah kutuları olduğu gibi kalır

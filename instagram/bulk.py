@@ -37,7 +37,7 @@ CTA_RE = re.compile(r"^(Gönder simgesine dokun, bu \w+ sevdiğine ilet\.|Bu \w+
 
 def with_cta(item):
     cap = item["caption"]
-    if item.get("slot") == "gonder" or cap.startswith("Bu duayı "):  # başlığı zaten "Bu duayı annene gönder"
+    if item.get("slot") in ("gonder", "kandil") or cap.startswith("Bu duayı "):  # başlığı zaten "Bu duayı annene gönder"
         return cap
     obj = ("duayı" if item.get("slot") == "dua" or cap.startswith("Kur'an'daki dualar") else
            "hadisi" if "Hadis-i Şerif" in cap.split("\n\n")[0] else "ayeti" if " ayet" in cap else "hatırlatmayı")
@@ -76,8 +76,19 @@ def published():
 
 # 11-28..30 günde 4 reels testi: günlük toplam izlenme ~20k'den ~6k'ya düştü, reels başı tavan kırılmadı
 # (maks 2,5k), takipçi artışı yavaşladı. Eski düzene dönüldü (kullanıcının önceden onayladığı kural).
-def choose(queue, keys, today, hour):
+KANDIL_HOURS = (8, 11, 14, 17, 19, 21)
+
+
+def choose(queue, keys, today, hour, day=None):
     """Sabah (TSİ 05-11): önce bir dua, sonra 3 'Hayırlı sabahlar' ayeti; gün içinde normal sıra (ayet, ayet, dua)."""
+    # 12-01 kullanıcı onayı: kandil günü (series.KANDIL) 08, 11, 14, 17, 19 ve 21'den sonra birer kandil mesajı reels'i.
+    # Kandil açıklamaları aynı ilk paragrafla başlar; tekrar denetimi bugünkü tam açıklamayla.
+    day = day or datetime.now(TSI).strftime("%Y-%m-%d")
+    done = {c.strip() for c in today}
+    kandil = [q for q in queue if q.get("slot") == "kandil" and q.get("date") == day]
+    left = [q for q in kandil if q["caption"].strip() not in done]
+    if left and len(kandil) - len(left) < sum(hour >= h for h in KANDIL_HOURS):
+        return left[0]
     fresh = [q for q in queue if q["kind"] != "pack" and key(q["caption"]) not in keys]
     if 5 <= hour < 11:  # gece yarısından sonraki son tur sabah sayılmasın (11-20: 01:52 "Hayırlı sabahlar")
         if not any(c.startswith("Kur'an'daki dualar") for c in today):
@@ -102,8 +113,8 @@ def choose(queue, keys, today, hour):
     if tests and ((hour >= 13 and done < 1) or (hour >= 19 and done < 2)):
         # 11-28: A durdu (paylaşım 0,7/1k, normalin altı); yalnız B (harf harf).
         return next((q for q in tests if q["test"] == "B"), None) or next(
-            (q for q in fresh if q.get("slot") not in ("sabah", "test", "gonder")), None)
-    return next((q for q in fresh if q.get("slot") not in ("sabah", "test", "gonder")), None)
+            (q for q in fresh if q.get("slot") not in ("sabah", "test", "gonder", "kandil")), None)
+    return next((q for q in fresh if q.get("slot") not in ("sabah", "test", "gonder", "kandil")), None)
 
 
 def pack_video(cards, mp4, seed):
@@ -193,7 +204,7 @@ def main():
         # bu biçimde yok (11-19 analizi: tilavet ile ney arasında izlenme farkı çıkmadı). Hata olursa eski kart.
         try:
             import sky
-            sky.card_reel(item["cards"][0], mp4, item["id"])
+            sky.card_reel(item["cards"][0], mp4, item["id"], item.get("bg"))
             print("gökyüzü", item["id"])
         except Exception as e:  # noqa: BLE001
             print("gökyüzü hatası, kart:", e)

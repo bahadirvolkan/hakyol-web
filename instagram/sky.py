@@ -130,11 +130,12 @@ def card_layers(body, stem):
     return out
 
 
-def background(seed, cache):
-    """Öğeye göre sabit bir arka plan klibi (indirip önbellekte tutar)."""
+def background(seed, cache, pool=None):
+    """Öğeye göre sabit bir arka plan klibi (indirip önbellekte tutar). pool: ad öneki ("cami": kandil kartları)."""
     import urllib.request
     import zlib
-    name = BACKGROUNDS[zlib.crc32(seed.encode()) % len(BACKGROUNDS)]
+    names = [b for b in BACKGROUNDS if b.startswith(pool)] if pool else BACKGROUNDS
+    name = names[zlib.crc32(seed.encode()) % len(names)]
     f = cache / f"{name}.mp4"
     if not f.exists():
         cache.mkdir(parents=True, exist_ok=True)
@@ -171,8 +172,8 @@ def compose(bg, layers, mp4, seed, secs=CARD_SECS):
     return mp4
 
 
-def card_reel(body, mp4, seed):
-    return compose(background(seed, R.CACHE / "sky"), card_layers(body, mp4.stem), mp4, seed)
+def card_reel(body, mp4, seed, pool=None):
+    return compose(background(seed, R.CACHE / "sky", pool), card_layers(body, mp4.stem), mp4, seed)
 
 
 # 11-23 test B (kullanıcı onayı): 15-30 sn'lik uzun pasaj (Âyetü'l-Kürsî, İnşirah...). Başlık, kaynak ve davet ilk

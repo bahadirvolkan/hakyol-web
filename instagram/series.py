@@ -162,6 +162,33 @@ def meal(key):
     return " ".join(x[1] for x in v)
 
 
+# 12-01 kullanıcı onayı: kandil günü 6 reels (bulk.KANDIL_HOURS), "Hayırlı Kandiller" + ayet, cami arka planı.
+# Tarihler Diyanet dini günler takvimi (basın: Regaip 10.12.2026, Miraç 4.1.2027, Berat 22.1.2027). Metin Diyanet meali.
+KANDIL = {
+    "2026-12-10": ("Regaip Kandili", "Regaip Kandiliniz mübarek olsun.", "#regaipkandili", ["2:152", "2:186", "39:53", "33:56", "13:28", "2:201"]),
+    "2027-01-04": ("Miraç Kandili", "Miraç Kandiliniz mübarek olsun.", "#miraçkandili", ["17:1", "2:186", "17:80", "33:56", "39:53", "2:201"]),
+    "2027-01-22": ("Berat Kandili", "Berat Kandiliniz mübarek olsun.", "#beratkandili", ["2:152", "25:74", "39:53", "33:56", "3:8", "2:201"]),
+}
+KANDIL_MAX_WORDS = 45  # kart reels'i 6 sn; uzun meal küçülüp okunmaz
+
+
+def kandil_items():
+    out = []
+    for day, (kicker, greet, tag, keys) in KANDIL.items():
+        for k in keys:
+            if merged(k):
+                print(f"ELENDİ kandil {k}: birleşik meal")
+                continue
+            body, c = R.ayet(k, kicker, "Hayırlı Kandiller")
+            if len(c.split("\n")[0].split()) > KANDIL_MAX_WORDS:
+                print(f"ELENDİ kandil {k}: uzun")
+                continue
+            out.append({"kind": "single", "slot": "kandil", "date": day, "bg": "cami", "cards": [body],
+                        "caption": cap(f"{greet}\n\n{c}\n\nBu kandil mesajını sevdiklerinize gönderin.",
+                                       f"{tag} #kandil #hayırlıkandiller #kandilmesajları #üçaylar #ayet #dua #hakyol")})
+    return out
+
+
 def merged(key):
     """Tek ayetin meali komşusuyla aynıysa (Diyanet birleşik meal) True: kart yanlış ayet numarası gösterir."""
     if "-" in key:
@@ -270,7 +297,7 @@ def main():
             queue.append(hadis.pop(0))
     queue += sabah
     test_a, test_b = test_items()
-    queue += test_a + test_b + gonder_items()  # 11-30: A kullanılmıyor; B harf harf pasaj, gonder: bulk.PLAN
+    queue += test_a + test_b + gonder_items() + kandil_items()  # 11-30: A kullanılmıyor; B harf harf pasaj, gonder: bulk.PLAN
     for n, q in enumerate(queue):
         q["id"] = f"q{n:03d}"
     (HERE / "queue.json").write_text(json.dumps(queue, ensure_ascii=False, indent=0))
