@@ -65,6 +65,10 @@ jobs:
       - name: Ramazan imsakiye sayfalarını üret
         run: node build-imsakiye.js
 
+      # En sonda: zayıf şablon sayfalara noindex + site haritasından çıkar (12-03, data/seo-keep.json)
+      - name: SEO budama
+        run: node scripts/seo-prune.js
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
