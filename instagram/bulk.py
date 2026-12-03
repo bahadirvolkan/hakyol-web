@@ -74,6 +74,24 @@ def published():
     return keys, today
 
 
+# 12-03: kullanıcı takılan reels'leri uygulamadan arşivliyor; arşivlenen gönderi /media listesinde çıkmaz, ayeti
+# yeniden "yayınlanmamış" sayılırdı. Yayınlanan her öğe kimliği ig-sent dalında (sent.txt) kalıcı tutulur.
+def sent_ids():
+    if subprocess.run(["git", "fetch", "-q", "origin", "ig-sent"], cwd=R.ROOT).returncode:
+        return set()
+    out = subprocess.run(["git", "show", "FETCH_HEAD:sent.txt"], cwd=R.ROOT, capture_output=True, text=True)
+    return set(out.stdout.split()) if out.returncode == 0 else set()
+
+
+def mark_sent(item_id):
+    ids = sent_ids() | {item_id}
+    blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=R.ROOT, input="\n".join(sorted(ids)) + "\n",
+                          capture_output=True, text=True, check=True).stdout.strip()
+    tree = subprocess.run(["git", "mktree"], cwd=R.ROOT, input=f"100644 blob {blob}\tsent.txt\n", capture_output=True, text=True, check=True).stdout.strip()
+    commit = subprocess.run(["git", "commit-tree", tree, "-m", f"sent {item_id}"], cwd=R.ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    subprocess.run(["git", "push", "-fq", "origin", f"{commit}:refs/heads/ig-sent"], cwd=R.ROOT, check=True)
+
+
 # 11-28..30 günde 4 reels testi: günlük toplam izlenme ~20k'den ~6k'ya düştü, reels başı tavan kırılmadı
 # (maks 2,5k), takipçi artışı yavaşladı. Eski düzene dönüldü (kullanıcının önceden onayladığı kural).
 KANDIL_HOURS = (8, 11, 14, 17, 19, 21)
@@ -178,6 +196,8 @@ def old_reel(item, mp4):
 def main():
     queue = json.loads((HERE / "queue.json").read_text())
     keys, today = published()
+    sent = sent_ids()
+    keys |= {key(q["caption"]) for q in queue if q["id"] in sent}
     extra = None  # 11-20: ek videolar ayrı iş (extra.py, tam saatinde); zincir karışmaz
     if extra:
         print("ek video", extra["id"])
@@ -238,6 +258,10 @@ def publish(url, caption, item_id, kind, thumb=1000):
             P.call("POST", f"{P.IG_USER}/media_publish", creation_id=c)
             print("yayınlandı", item_id, kind)
             try:
+                mark_sent(item_id)
+            except Exception as e:  # noqa: BLE001  kayıt hatası yayını düşürmesin
+                print("sent kaydı hatası:", e)
+            try:
                 replies.run()
             except (Exception, SystemExit) as e:  # yorum cevabı yayını asla düşürmesin
                 print("yorum cevabı hatası:", e)
@@ -254,9 +278,9 @@ def arg(name, default):
 if __name__ == "__main__":
     # GitHub saatlik cron'u güvenilmez (çoğu tetik düşüyor); bir çalışma aralıklı birkaç reels atar.
     count, gap = arg("--count", 1), arg("--gap", 0)
-    # 12-01 kullanıcı onayı: 3 günlük deneme, günde ~20 reels (07-02 penceresi 19 sa / 20 ≈ 57 dk döngü).
-    # 4 Aralık'tan itibaren kendiliğinden eski aralığa (~14/gün) döner; sonuca göre 28'e çıkılabilir.
-    if "2026-12-01" <= datetime.now(TSI).strftime("%Y-%m-%d") <= "2026-12-03" and gap > 3300:
+    # 12-01 deneme, 12-03 kullanıcı kararı kalıcı: günde ~20 reels (07-02 penceresi 19 sa / 20 ≈ 57 dk döngü).
+    # Takılanları kullanıcı elle arşivliyor; takılma yüzünden sayı azaltılmaz.
+    if gap > 3300:
         gap = 3300
     for i in range(count):
         if i:
