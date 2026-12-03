@@ -10,8 +10,8 @@
   "onboardingPaywall": false,
   "softPaywallEveryNFreeNavigations": 3,
   "minBuild": {
-    "ios": 17,
-    "android": 64
+    "ios": 20,
+    "android": 66
   },
   "monetization": {
     "ios": "ads",
