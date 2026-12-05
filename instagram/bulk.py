@@ -75,7 +75,8 @@ def published():
 
 
 # 12-03: kullanıcı takılan reels'leri uygulamadan arşivliyor; arşivlenen gönderi /media listesinde çıkmaz, ayeti
-# yeniden "yayınlanmamış" sayılırdı. Yayınlanan her öğe kimliği ig-sent dalında (sent.txt) kalıcı tutulur.
+# yeniden "yayınlanmamış" sayılırdı. Yayınlanan her öğenin içerik anahtarı (key) ig-sent dalında (sent.txt) kalıcı
+# tutulur; kimlik değil, çünkü series.py kuyruğu yeniden üretince q000.. numaraları kayar.
 def sent_ids():
     if subprocess.run(["git", "fetch", "-q", "origin", "ig-sent"], cwd=R.ROOT).returncode:
         return set()
@@ -83,12 +84,12 @@ def sent_ids():
     return set(out.stdout.split()) if out.returncode == 0 else set()
 
 
-def mark_sent(item_id):
-    ids = sent_ids() | {item_id}
+def mark_sent(item_key):
+    ids = sent_ids() | {item_key}
     blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=R.ROOT, input="\n".join(sorted(ids)) + "\n",
                           capture_output=True, text=True, check=True).stdout.strip()
     tree = subprocess.run(["git", "mktree"], cwd=R.ROOT, input=f"100644 blob {blob}\tsent.txt\n", capture_output=True, text=True, check=True).stdout.strip()
-    commit = subprocess.run(["git", "commit-tree", tree, "-m", f"sent {item_id}"], cwd=R.ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    commit = subprocess.run(["git", "commit-tree", tree, "-m", "sent"], cwd=R.ROOT, capture_output=True, text=True, check=True).stdout.strip()
     subprocess.run(["git", "push", "-fq", "origin", f"{commit}:refs/heads/ig-sent"], cwd=R.ROOT, check=True)
 
 
@@ -196,8 +197,7 @@ def old_reel(item, mp4):
 def main():
     queue = json.loads((HERE / "queue.json").read_text())
     keys, today = published()
-    sent = sent_ids()
-    keys |= {key(q["caption"]) for q in queue if q["id"] in sent}
+    keys |= sent_ids()
     extra = None  # 11-20: ek videolar ayrı iş (extra.py, tam saatinde); zincir karışmaz
     if extra:
         print("ek video", extra["id"])
@@ -258,7 +258,7 @@ def publish(url, caption, item_id, kind, thumb=1000):
             P.call("POST", f"{P.IG_USER}/media_publish", creation_id=c)
             print("yayınlandı", item_id, kind)
             try:
-                mark_sent(item_id)
+                mark_sent(key(strip_cta(caption)))
             except Exception as e:  # noqa: BLE001  kayıt hatası yayını düşürmesin
                 print("sent kaydı hatası:", e)
             try:
