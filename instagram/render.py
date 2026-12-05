@@ -378,8 +378,8 @@ def gelen_dualar(d):
 
 
 # 12-05 kullanıcı onayı: kampanya günlerinde 2. hikâye "öne çıkan dualar": en çok kalp alan 3 dua, isimsiz, ilk
-# kelimeleri ve kalp sayısı. Kısa dualar değerlendirilmediği için LEAD_MIN_WORDS altı listede gösterilmez.
-LEAD_MIN_WORDS = 10
+# kelimeleri ve kalp sayısı. Yalnız LEAD_MIN_WORDS altı (birkaç kelimelik "amin" gibi) listede gösterilmez.
+LEAD_MIN_WORDS = 5  # 12-05 kullanıcı: 9 kelimelik dua kısa değil
 LEAD_SHOW_WORDS = 12
 
 
