@@ -271,6 +271,8 @@ def page(body, story=False):
         small, big = "Her gün bir dua için takip edin.", "Duaya katılmak için yoruma Âmin yazın."
     elif "Sizin Duanız" in body:
         small, big = "Duanızı kime ediyorsanız onu etiketleyin.", "Siz de duanızı hediye gönderimize yazın."
+    elif "Öne Çıkan Dualar" in body:
+        small, big = "Çekiliş değil: en çok kalp alan dua kazanır.", "Siz de duanızı hediye gönderimize yazın."
     elif "Hayırlı Sabahlar" in body:
         small, big = "Hayırlı sabahlar, hayırlı işler.", "Güne bir ayetle başlamak için takip edin."
     # 11-22 kullanıcı: tek ayet/hadis/dua kartında üst satır "Bu ... en sevdiklerine gönder." + gönder simgesi,
@@ -375,10 +377,48 @@ def gelen_dualar(d):
             f'<div class="ref">Takipçimizin duası</div>')
 
 
+# 12-05 kullanıcı onayı: kampanya günlerinde 2. hikâye "öne çıkan dualar": en çok kalp alan 3 dua, isimsiz, ilk
+# kelimeleri ve kalp sayısı. Kısa dualar değerlendirilmediği için LEAD_MIN_WORDS altı listede gösterilmez.
+LEAD_MIN_WORDS = 10
+LEAD_SHOW_WORDS = 12
+
+
+def one_cikan(d):
+    import publish as P
+    rows = P.call("GET", f"{CAMPAIGN}/comments", fields="text,like_count,username", limit=100).get("data", [])
+    out = []
+    for r in sorted(rows, key=lambda r: -(r.get("like_count") or 0)):
+        if r.get("username") == "hakyol.app" or "?" in (r.get("text") or ""):
+            continue
+        t = re.sub(r"@[\w.]+|https?://\S+", " ", r.get("text") or "")
+        t = "".join(c for c in t if c.isalnum() or c.isspace() or c in ".,;:'’!-()")
+        words = re.sub(r"\s+", " ", t).strip(" .,;:-").split()
+        if len(words) < LEAD_MIN_WORDS or not DUA_WORDS.search(__import__("replies").norm(" ".join(words))):
+            continue
+        short = " ".join(words[:LEAD_SHOW_WORDS]).rstrip(".,;:") + ("…" if len(words) > LEAD_SHOW_WORDS else "")
+        out.append((short[0].upper() + short[1:], r.get("like_count") or 0))
+        if len(out) == 3:
+            break
+    if not out:
+        return None
+    left = (CAMPAIGN_DAYS[1] - d).days
+    # .meal değil: FIT_JS yalnız ilk .meal'i küçültüyor, üç dua eşit boyda kalsın.
+    lead = "font-family:'Playfair Display',serif;font-style:italic;font-size:37px;line-height:1.32"
+    items = "".join(f'<div style="{lead};margin-top:{0 if i == 1 else 30}px">{i}. “{html.escape(t)}”</div>'
+                    f'<div class="ref" style="margin-top:6px;font-size:28px">{n} kalp</div>' for i, (t, n) in enumerate(out, 1))
+    return (f'<div class="kicker">Hakyol · Hediye</div><div class="title">Öne Çıkan Dualar</div>'
+            f'<div class="ref" style="margin:14px 0 0">{"Son gün" if left <= 0 else f"Bitime {left} gün"} · 17 Aralık 23.59</div>'
+            f'<div class="rule"></div>{items}')
+
+
 def story_for(d, slot):
     """Günde 4 hikâye: 0 günün reels'i, 1-3 sıradaki tek ayet/hadis kartları (11-13: vakit kartları ilgi görmedi)."""
     if slot == 0:
         return post_for(d)[0]
+    if slot == 2 and CAMPAIGN_DAYS[0] <= d <= CAMPAIGN_DAYS[1]:
+        body = one_cikan(d)
+        if body:
+            return body
     if slot == 3 and CAMPAIGN_DAYS[0] <= d <= CAMPAIGN_DAYS[1]:
         body = gelen_dualar(d)
         if body:
