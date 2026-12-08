@@ -166,6 +166,26 @@ def gonder_items():
     return out
 
 
+# 12-08 kullanıcı: en çok izlenen reels'ler bir kez daha (yeni arka plan/müzik: tohum yeni id). Seçim: tüm reels'ler
+# izlenmeye göre sıralandı, >=2.400 izlenme ve son paylaşımı 12-04 ve öncesi (23 ayet). Eski paylaşım önce gelsin diye
+# ilk paylaşım tarihine göre sıralı. Daha önce tekrar paylaşılan ayet de iyi gitmişti (2:186: 2.507 -> 3.231).
+# Açıklamanın ilk paragrafı ayet künyesi: tekrar denetimi (bulk.key) eskisinden ayırır, ikinci kez tekrarı da engeller.
+# (anahtar, dua mı)
+TEKRAR = [("15:56", 0), ("3:159", 0), ("31:14", 0), ("66:11", 1), ("29:8", 0), ("49:12", 0), ("9:105", 0), ("24:22", 0),
+          ("16:90", 0), ("4:17", 0), ("11:6", 0), ("45:12", 0), ("14:11", 0), ("38:35", 1), ("27:86", 0), ("39:9", 0),
+          ("31:15", 0), ("14:37", 1), ("35:2", 0), ("7:42", 0), ("13:26", 0), ("2:186", 0), ("2:271", 0)]
+
+
+def tekrar_items():
+    out = []
+    for k, dua in TEKRAR:
+        body, c = R.ayet(k, "Kur'an'daki Dualar" if dua else "Kur'an-ı Kerim")
+        text = f"{ref(k)}.\n\n{c}" + (f"\n\n{AMIN}" if dua else "")
+        tags = "#dua #kurandakidualar #rabbena #amin #ayet #kuran #islam #müslüman #hakyol" if dua else R.TAGS["ayet"]
+        out.append({"kind": "single", "slot": "tekrar", "cards": [body], "caption": cap(text, tags)})
+    return out
+
+
 # Kırk Hadis: Peygamberimizin sözü kısa ve tek başına anlaşılır olanlar. Kısas/had içerenler ve
 # uzun soru-cevaplı rivayetler (2, 4, 8, 14, 16, 17, 21, 22, 24, 25, 28, 29, 31) dışarıda.
 # En uzun tırnak her zaman Peygamberimizin sözü değil: 40'ta en uzunu İbn Ömer'in sözü, 7'de cevabın
@@ -316,7 +336,7 @@ def main():
             queue.append(hadis.pop(0))
     queue += sabah
     test_a, test_b = test_items()
-    queue += test_a + test_b + gonder_items() + kandil_items()  # 11-30: A kullanılmıyor; B harf harf pasaj, gonder: bulk.PLAN
+    queue += test_a + test_b + gonder_items() + kandil_items() + tekrar_items()  # 11-30: A kullanılmıyor; B harf harf pasaj, gonder: bulk.PLAN
     for n, q in enumerate(queue):
         q["id"] = f"q{n:03d}"
     (HERE / "queue.json").write_text(json.dumps(queue, ensure_ascii=False, indent=0))
