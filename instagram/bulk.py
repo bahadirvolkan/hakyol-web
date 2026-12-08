@@ -120,9 +120,12 @@ def choose(queue, keys, today, hour, day=None):
                 return sabah
     # 11-30 kullanıcı: günde en az 4 "Bu duayı annene/babana/oğluna gönder" reels'i (series.GONDER, harf harf);
     # gün içine yayılır: 09, 13, 17 ve 21'den sonra birer tane.
+    # 12-08 kullanıcı: DURDURULDU. 12-05'ten beri gönder reels'lerinin hiçbiri 470 izlenmeyi geçmedi (orta ~170),
+    # ayetler ~2.000. Yerine normal ayet sırası; günlük sayı (~20) aynı.
+    GONDER_ON = False
     gonder = [q for q in fresh if q.get("slot") == "gonder"]
     sent = sum(c.startswith("Bu duayı ") for c in today)
-    if gonder and sent < sum(hour >= h for h in (9, 13, 17, 21)):
+    if GONDER_ON and gonder and sent < sum(hour >= h for h in (9, 13, 17, 21)):
         return gonder[0]
     # 11-23 test (kullanıcı onayı): günde 2 test reels'i, 13:00'ten sonra ilki, 19:00'dan sonra ikincisi.
     # A (hedefli paylaşım duası) ve B (akan uzun pasaj) sırası güne göre değişir: saat etkisi iki teste eşit dağılsın.
