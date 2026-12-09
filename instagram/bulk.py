@@ -127,17 +127,20 @@ def choose(queue, keys, today, hour, day=None):
     sent = sum(c.startswith("Bu duayı ") for c in today)
     if GONDER_ON and gonder and sent < sum(hour >= h for h in (9, 13, 17, 21)):
         return gonder[0]
-    # 12-08 kullanıcı: en çok izlenenlerin tekrarı (series.TEKRAR); 10, 14, 18 ve 22'den sonra birer tane (günde 4).
+    # 12-08 kullanıcı: en çok izlenenlerin tekrarı (series.TEKRAR). 12-09: günde 6 (Test B'nin 2 yeri de buraya):
+    # 10, 12, 14, 16, 19 ve 22'den sonra birer tane.
     rep = [q for q in fresh if q.get("slot") == "tekrar"]
     rep_keys = {key(q["caption"]) for q in queue if q.get("slot") == "tekrar"}
-    if rep and sum(key(c) in rep_keys for c in today) < sum(hour >= h for h in (10, 14, 18, 22)):
+    if rep and sum(key(c) in rep_keys for c in today) < sum(hour >= h for h in (10, 12, 14, 16, 19, 22)):
         return rep[0]
     # 11-23 test (kullanıcı onayı): günde 2 test reels'i, 13:00'ten sonra ilki, 19:00'dan sonra ikincisi.
     # A (hedefli paylaşım duası) ve B (akan uzun pasaj) sırası güne göre değişir: saat etkisi iki teste eşit dağılsın.
     tests = [q for q in fresh if q.get("slot") == "test" and q.get("test") == "B"]
     test_keys = {key(q["caption"]) for q in queue if q.get("slot") == "test"}
     done = sum(key(c) in test_keys for c in today)
-    if tests and ((hour >= 13 and done < 1) or (hour >= 19 and done < 2)):
+    # 12-09 kullanıcı: Test B DURDURULDU (iyi gidenler ~1.500-1.870, ayetin altında; 12-03'ten beri 5'i 50-200'de takıldı).
+    TEST_B_ON = False
+    if TEST_B_ON and tests and ((hour >= 13 and done < 1) or (hour >= 19 and done < 2)):
         # 11-28: A durdu (paylaşım 0,7/1k, normalin altı); yalnız B (harf harf).
         return next((q for q in tests if q["test"] == "B"), None) or next(
             (q for q in fresh if q.get("slot") not in ("sabah", "test", "gonder", "kandil", "tekrar")), None)
