@@ -96,6 +96,8 @@ def mark_sent(item_key):
 # 11-28..30 günde 4 reels testi: günlük toplam izlenme ~20k'den ~6k'ya düştü, reels başı tavan kırılmadı
 # (maks 2,5k), takipçi artışı yavaşladı. Eski düzene dönüldü (kullanıcının önceden onayladığı kural).
 KANDIL_HOURS = (8, 11, 14, 17, 19, 21)
+# 12-09 kullanıcı: Üç Aylar ilk gecesi akşam 5, Regaip günü 8 reels (akşam yoğun).
+KANDIL_HOURS_BY_DAY = {"2026-12-09": (19, 20, 21, 22, 23), "2026-12-10": (8, 11, 14, 17, 19, 20, 21, 22)}
 
 
 def choose(queue, keys, today, hour, day=None):
@@ -106,7 +108,7 @@ def choose(queue, keys, today, hour, day=None):
     done = {c.strip() for c in today}
     kandil = [q for q in queue if q.get("slot") == "kandil" and q.get("date") == day]
     left = [q for q in kandil if q["caption"].strip() not in done]
-    if left and len(kandil) - len(left) < sum(hour >= h for h in KANDIL_HOURS):
+    if left and len(kandil) - len(left) < sum(hour >= h for h in KANDIL_HOURS_BY_DAY.get(day, KANDIL_HOURS)):
         return left[0]
     fresh = [q for q in queue if q["kind"] != "pack" and key(q["caption"]) not in keys]
     if 5 <= hour < 11:  # gece yarısından sonraki son tur sabah sayılmasın (11-20: 01:52 "Hayırlı sabahlar")

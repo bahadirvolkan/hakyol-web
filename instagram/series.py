@@ -172,8 +172,8 @@ def gonder_items():
 # Açıklamanın ilk paragrafı ayet künyesi: tekrar denetimi (bulk.key) eskisinden ayırır, ikinci kez tekrarı da engeller.
 # (anahtar, dua mı)
 TEKRAR = [("15:56", 0), ("3:159", 0), ("31:14", 0), ("66:11", 1), ("29:8", 0), ("49:12", 0), ("9:105", 0), ("24:22", 0),
-          ("16:90", 0), ("4:17", 0), ("11:6", 0), ("45:12", 0), ("14:11", 0), ("38:35", 1), ("27:86", 0), ("39:9", 0),
-          ("31:15", 0), ("14:37", 1), ("35:2", 0), ("7:42", 0), ("13:26", 0), ("2:186", 0), ("2:271", 0),
+          ("16:90", 0), ("11:6", 0), ("45:12", 0), ("14:11", 0), ("38:35", 1), ("27:86", 0), ("39:9", 0),
+          ("31:15", 0), ("7:42", 0), ("13:26", 0), ("2:186", 0), ("2:271", 0),
           # 12-09: ilk tekrarlar 3:159 2.411 -> 4.127 (rekor), 15:56 ve 31:14 aynı düzeyde. Kullanıcı: tekrardan devam, günde 6.
           # Eşik 2.300'e indi; son 5 günde paylaşılanlar (60:7 ... 2:3) en sona.
           ("6:12", 0), ("4:36", 0), ("57:16", 0), ("46:35", 0), ("25:58", 0), ("57:20", 0), ("22:46", 0), ("3:35", 1),
@@ -207,8 +207,12 @@ def meal(key):
 
 # 12-01 kullanıcı onayı: kandil günü 6 reels (bulk.KANDIL_HOURS), "Hayırlı Kandiller" + ayet, cami arka planı.
 # Tarihler Diyanet dini günler takvimi (basın: Regaip 10.12.2026, Miraç 4.1.2027, Berat 22.1.2027). Metin Diyanet meali.
+# 12-09 kullanıcı: Üç Aylar'ın ilk gecesi (1 Recep 10.12, gece 9'u 10'una bağlayan) ve kandil gecesi yoğunlaştırılsın;
+# hedef 10.000 izlenme. Ayetler en çok izlenen/paylaşılanlardan (35:2 2.601, 4:17 2.581, 14:37 2.911, 2:186 3.231) ve
+# gönderilmeye uygun aile/dua ayetlerinden. Saatler bulk.KANDIL_HOURS_BY_DAY; en güçlüler 19-21 arasına.
 KANDIL = {
-    "2026-12-10": ("Regaip Kandili", "Regaip Kandiliniz mübarek olsun.", "#regaipkandili", ["2:152", "2:186", "39:53", "33:56", "13:28", "2:201"]),
+    "2026-12-09": ("Üç Aylar", "Üç Aylarınız mübarek olsun.", "#üçaylar #hayırlıüçaylar #recep", ["4:17", "25:74", "35:2", "94:5-6", "50:16"]),
+    "2026-12-10": ("Regaip Kandili", "Regaip Kandiliniz mübarek olsun.", "#regaipkandili", ["2:152", "40:60", "13:28", "33:56", "39:53", "2:186", "14:37", "2:201"]),
     "2027-01-04": ("Miraç Kandili", "Miraç Kandiliniz mübarek olsun.", "#miraçkandili", ["17:1", "2:186", "17:80", "33:56", "39:53", "2:201"]),
     "2027-01-22": ("Berat Kandili", "Berat Kandiliniz mübarek olsun.", "#beratkandili", ["2:152", "25:74", "39:53", "33:56", "3:8", "2:201"]),
 }
@@ -222,12 +226,14 @@ def kandil_items():
             if merged(k):
                 print(f"ELENDİ kandil {k}: birleşik meal")
                 continue
-            body, c = R.ayet(k, kicker, "Hayırlı Kandiller")
+            uc = kicker == "Üç Aylar"
+            body, c = R.ayet(k, kicker, "Hayırlı Üç Aylar" if uc else "Hayırlı Kandiller")
             if len(c.split("\n")[0].split()) > KANDIL_MAX_WORDS:
                 print(f"ELENDİ kandil {k}: uzun")
                 continue
             out.append({"kind": "single", "slot": "kandil", "date": day, "bg": "cami", "cards": [body],
-                        "caption": cap(f"{greet}\n\n{c}\n\nBu kandil mesajını sevdiklerinize gönderin.",
+                        "caption": cap(f"{greet}\n\n{c}\n\nBu {'' if uc else 'kandil '}mesajı{'' if uc else 'nı'} sevdiklerinize gönderin.",
+                                       f"{tag} #ayet #dua #kuran #islam #hakyol" if uc else
                                        f"{tag} #kandil #hayırlıkandiller #kandilmesajları #üçaylar #ayet #dua #hakyol")})
     return out
 

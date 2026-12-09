@@ -271,7 +271,7 @@ def page(body, story=False):
         small, big = "Her gün bir dua için takip edin.", "Duaya katılmak için yoruma Âmin yazın."
     elif "Sizin Duanız" in body:
         small, big = "Duanızı kime ediyorsanız onu etiketleyin.", "Siz de duanızı hediye gönderimize yazın."
-    elif "Öne Çıkan Dualar" in body:
+    elif "Öne Çıkan Dualar" in body or "Üç Aylar Başladı" in body:
         small, big = "Çekiliş değil: en çok kalp alan dua kazanır.", "Siz de duanızı hediye gönderimize yazın."
     elif "Hayırlı Sabahlar" in body:
         small, big = "Hayırlı sabahlar, hayırlı işler.", "Güne bir ayetle başlamak için takip edin."
@@ -284,6 +284,8 @@ def page(body, story=False):
         small = pick(SHARE_LINES, body).format(obj=obj)
         if "Kandili</div>" in body:  # kandil mesajı kartı (series.KANDIL)
             small = "Bu kandil mesajını sevdiklerine gönder."
+        elif "Hayırlı Üç Aylar</div>" in body:
+            small = "Bu mesajı sevdiklerine gönder."
         if small.startswith("Kaydet"):
             send = SAVE_SVG
         if big in FOLLOW_LINES_OLD:  # dua (Âmin) ve sabah kutuları olduğu gibi kalır
