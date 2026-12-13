@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -97,7 +98,8 @@ def mark_sent(item_key):
 # (maks 2,5k), takipçi artışı yavaşladı. Eski düzene dönüldü (kullanıcının önceden onayladığı kural).
 KANDIL_HOURS = (8, 11, 14, 17, 19, 21)
 # 12-09 kullanıcı: Üç Aylar ilk gecesi akşam 5, Regaip günü 8 reels (akşam yoğun).
-KANDIL_HOURS_BY_DAY = {"2026-12-09": (19, 20, 21, 22, 23), "2026-12-10": (8, 11, 14, 17, 19, 20, 21, 22)}
+KANDIL_HOURS_BY_DAY = {"2026-12-09": (19, 20, 21, 22, 23), "2026-12-10": (8, 11, 14, 17, 19, 20, 21, 22),
+                       "2026-12-17": (11,)}  # 12-13 kullanıcı: kampanya son gün reels'i (series.son_gun)
 
 
 def choose(queue, keys, today, hour, day=None):
@@ -207,10 +209,53 @@ def old_reel(item, mp4):
     else:
         PL.reel(jpg, mp4, secs=PL.secs_for(item["cards"][0]), seed=item["id"])
 
+STORY_RAW = "https://raw.githubusercontent.com/bahadirvolkan/hakyol-web/ig-story"
+
+
+def lead_story(sent):
+    """12-13 kullanıcı: kampanya son günlerinde her akşam "Öne Çıkan Dualar" hikâyesi (instagram.yml hikâye cron'u saatlerce
+    gecikiyordu). 20:00'den sonraki ilk turda bir kez; ig-sent'e "lead-<gün>" yazılır. Hata zinciri durdurmaz."""
+    now = datetime.now(TSI)
+    d = now.date()
+    mark = f"lead-{d}"
+    if not (R.CAMPAIGN_DAYS[0] <= d <= R.CAMPAIGN_DAYS[1]) or now.hour < 20 or mark in sent:
+        return
+    try:
+        body = R.one_cikan(d)
+        if not body:
+            return
+        OUT.mkdir(parents=True, exist_ok=True)
+        jpg = OUT / f"{mark}.jpg"
+        R.shoot(body, jpg, story=True)
+        blob = subprocess.run(["git", "hash-object", "-w", str(jpg)], cwd=R.ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        tree = subprocess.run(["git", "mktree"], cwd=R.ROOT, input=f"100644 blob {blob}\t{jpg.name}\n", capture_output=True, text=True, check=True).stdout.strip()
+        commit = subprocess.run(["git", "commit-tree", tree, "-m", f"story {jpg.name}"], cwd=R.ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        subprocess.run(["git", "push", "-fq", "origin", f"{commit}:refs/heads/ig-story"], cwd=R.ROOT, check=True)
+        url = f"{STORY_RAW}/{jpg.name}"
+        for _ in range(10):
+            try:
+                urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=20)
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(15)
+        cid = P.call("POST", f"{P.IG_USER}/media", image_url=url, media_type="STORIES")["id"]
+        for _ in range(24):
+            if P.call("GET", cid, fields="status_code")["status_code"] == "FINISHED":
+                break
+            time.sleep(5)
+        P.call("POST", f"{P.IG_USER}/media_publish", creation_id=cid)
+        mark_sent(mark)
+        print("öne çıkan dualar hikâyesi yayınlandı", mark)
+    except BaseException as e:  # noqa: BLE001  (P.call hata verince sys.exit)
+        print("öne çıkan hikâye hatası:", e)
+
+
 def main():
     queue = json.loads((HERE / "queue.json").read_text())
     keys, today = published()
-    keys |= sent_ids()
+    sent = sent_ids()
+    lead_story(sent)
+    keys |= sent
     extra = None  # 11-20: ek videolar ayrı iş (extra.py, tam saatinde); zincir karışmaz
     if extra:
         print("ek video", extra["id"])

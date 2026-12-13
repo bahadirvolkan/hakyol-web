@@ -238,6 +238,19 @@ def kandil_items():
     return out
 
 
+# 12-13 kullanıcı: hediye kampanyasının son günü (17 Aralık) bir hatırlatma reels'i; metin yayınlanan kurallarla aynı.
+def son_gun():
+    body = ('<div class="kicker">Hakyol · Hediye</div><div class="title">Son Gün</div><div class="rule"></div>'
+            '<div class="meal">Duanızı bugün saat 23.59&#x27;a kadar hediye gönderimize yazın.</div><div class="rule"></div>'
+            '<div class="ref">Hediye: 1 gram altın · Kazanan 18 Aralık&#x27;ta açıklanır</div>')
+    caption = ("Hediyemizde son gün: bugün saat 23.59'a kadar.\n\n"
+               "Üç Aylar hediyemiz 1 gram altın. Profilimizdeki hediye gönderisine yorum olarak bir dua yazın, duanıza 3 "
+               "sevdiğinizi etiketleyin. Bu bir çekiliş değildir, kura yoktur: 17 Aralık 2026 saat 23.59'da en çok kalp alan "
+               "dua yorumu kazanır. Tek kelimelik ya da başka yerden kopyalanmış yorumlar değerlendirilmez. Katılım ücretsizdir.\n\n"
+               "Kazanan 18 Aralık'ta hikâyemizde açıklanır.\n\n#hakyol #hediye #dua #üçaylar #altın #amin")
+    return [{"kind": "single", "slot": "kandil", "date": "2026-12-17", "bg": "cami", "cards": [body], "caption": caption}]
+
+
 def merged(key):
     """Tek ayetin meali komşusuyla aynıysa (Diyanet birleşik meal) True: kart yanlış ayet numarası gösterir."""
     if "-" in key:
@@ -346,7 +359,7 @@ def main():
             queue.append(hadis.pop(0))
     queue += sabah
     test_a, test_b = test_items()
-    queue += test_a + test_b + gonder_items() + kandil_items() + tekrar_items()  # 11-30: A kullanılmıyor; B harf harf pasaj, gonder: bulk.PLAN
+    queue += test_a + test_b + gonder_items() + kandil_items() + tekrar_items() + son_gun()  # 11-30: A kullanılmıyor; B harf harf pasaj, gonder: bulk.PLAN
     for n, q in enumerate(queue):
         q["id"] = f"q{n:03d}"
     (HERE / "queue.json").write_text(json.dumps(queue, ensure_ascii=False, indent=0))

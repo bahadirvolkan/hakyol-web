@@ -271,7 +271,7 @@ def page(body, story=False):
         small, big = "Her gün bir dua için takip edin.", "Duaya katılmak için yoruma Âmin yazın."
     elif "Sizin Duanız" in body:
         small, big = "Duanızı kime ediyorsanız onu etiketleyin.", "Siz de duanızı hediye gönderimize yazın."
-    elif "Öne Çıkan Dualar" in body or "Üç Aylar Başladı" in body:
+    elif "Öne Çıkan Dualar" in body or "Üç Aylar Başladı" in body or '"title">Son Gün<' in body:
         small, big = "Çekiliş değil: en çok kalp alan dua kazanır.", "Siz de duanızı hediye gönderimize yazın."
     elif "Hayırlı Sabahlar" in body:
         small, big = "Hayırlı sabahlar, hayırlı işler.", "Güne bir ayetle başlamak için takip edin."
@@ -417,7 +417,8 @@ def story_for(d, slot):
     """Günde 4 hikâye: 0 günün reels'i, 1-3 sıradaki tek ayet/hadis kartları (11-13: vakit kartları ilgi görmedi)."""
     if slot == 0:
         return post_for(d)[0]
-    if slot == 2 and CAMPAIGN_DAYS[0] <= d <= CAMPAIGN_DAYS[1]:
+    # 12-13: öne çıkan dualar artık bulk.lead_story ile akşam (cron gecikmesi); burada çift olmasın.
+    if False and slot == 2 and CAMPAIGN_DAYS[0] <= d <= CAMPAIGN_DAYS[1]:
         body = one_cikan(d)
         if body:
             return body
