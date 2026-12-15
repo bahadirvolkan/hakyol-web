@@ -17,6 +17,23 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+# 12-15 kullanıcı onayı: marka araması yaratmak için her reels açıklamasının 2. paragrafı Google çağrısı
+# (Search Console'da "hakyol" aramasından hiç gösterim yok). Yalnız yayın anında eklenir; strip_google geri soyar,
+# böylece tekrar denetimleri (bulk.published, cuma, extra, kandil) eski açıklamalarla aynı kalır.
+GOOGLE_CTA = "Ramazan imsakiyesi ve namaz vakitleri için Google'da \u00abhakyol\u00bb diye aratın."
+
+
+def add_google(caption):
+    caption = caption.strip()
+    if GOOGLE_CTA in caption:
+        return caption
+    first, sep, rest = caption.partition("\n\n")
+    return f"{first}\n\n{GOOGLE_CTA}" + (f"\n\n{rest}" if sep else "")
+
+
+def strip_google(caption):
+    return caption.replace(f"\n\n{GOOGLE_CTA}", "", 1)
+
 ROOT = Path(__file__).resolve().parent.parent
 IG_USER = "17841441445490981"
 API = "https://graph.facebook.com/v23.0"
@@ -68,7 +85,7 @@ def main():
             print(f"{name}: son 90 dakikada hikâye var, atlandı")
             return
     else:
-        params = {"media_type": "REELS", "caption": (ROOT / "ig" / f"{name}.txt").read_text().strip()}
+        params = {"media_type": "REELS", "caption": add_google((ROOT / "ig" / f"{name}.txt").read_text())}
         recent = call("GET", f"{IG_USER}/media", fields="caption", limit=50).get("data", [])
         if any((m.get("caption") or "").strip() == params["caption"] for m in recent):
             print(f"{name} zaten paylaşılmış, atlandı")

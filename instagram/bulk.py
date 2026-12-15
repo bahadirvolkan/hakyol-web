@@ -46,7 +46,7 @@ def with_cta(item):
 
 
 def strip_cta(caption):
-    return CTA_RE.sub("", caption, count=1)
+    return CTA_RE.sub("", P.strip_google(caption), count=1)
 
 
 def key(caption):
@@ -298,6 +298,7 @@ def main():
 
 
 def publish(url, caption, item_id, kind, thumb=1000):
+    caption = P.add_google(caption)
     for _ in range(10):  # raw.githubusercontent push'tan hemen sonra 404 verebilir
         try:
             P.urllib.request.urlopen(P.urllib.request.Request(url, method="HEAD"), timeout=20)
