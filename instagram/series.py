@@ -177,14 +177,25 @@ TEKRAR = [("15:56", 0), ("3:159", 0), ("31:14", 0), ("66:11", 1), ("29:8", 0), (
           # 12-09: ilk tekrarlar 3:159 2.411 -> 4.127 (rekor), 15:56 ve 31:14 aynı düzeyde. Kullanıcı: tekrardan devam, günde 6.
           # Eşik 2.300'e indi; son 5 günde paylaşılanlar (60:7 ... 2:3) en sona.
           ("6:12", 0), ("4:36", 0), ("57:16", 0), ("46:35", 0), ("25:58", 0), ("57:20", 0), ("22:46", 0), ("3:35", 1),
-          ("17:12", 0), ("35:34", 1), ("36:37-38", 0), ("57:7", 0), ("60:7", 0), ("2:274", 0), ("11:123", 0), ("2:3", 0)]
+          ("17:12", 0), ("35:34", 1), ("36:37-38", 0), ("57:7", 0), ("60:7", 0), ("2:274", 0), ("11:123", 0), ("2:3", 0),
+          # 12-15: havuz bitti, kullanıcı onayı. Tek kez paylaşılmış (ya da tekrarı olmamış) >=2.100 izlenme, son paylaşımı
+          # 12-11 ve öncesi; ilk paylaşım tarihine göre. En sonda 12-12..14 rekorları (en az 5 gün ara olsun diye).
+          ("14:31", 0), ("2:155", 0), ("25:74", 0), ("11:114", 0), ("33:56", 0), ("59:10", 1), ("58:7", 0), ("9:104", 0),
+          ("2:255", 0), ("3:103", 0), ("59:24", 0), ("31:17", 0), ("22:41", 0), ("17:44", 0), ("16:78", 0), ("3:38", 1),
+          ("21:87", 1), ("28:60", 0), ("57:18", 0), ("6:159", 0), ("10:67", 0), ("39:22", 0), ("33:21", 0), ("4:147", 0),
+          ("3:160", 0), ("24:35", 0), ("16:119", 0), ("3:107", 0), ("3:134", 0), ("2:263", 0), ("59:23", 0), ("35:15", 0),
+          ("17:26", 0), ("2:148", 0), ("5:74", 0), ("30:38", 0), ("57:21", 0),
+          ("57:3", 0), ("18:45", 0), ("2:273", 0), ("64:9", 0), ("2:265", 0)]
+# 12-15: ikinci tekrarı 3.000'i geçenler üçüncü kez. İlk paragraf farklı olmalı (bulk.key ikinciyi engeller).
+TEKRAR3 = [("3:159", 0), ("35:34", 1), ("17:12", 0)]
 
 
 def tekrar_items():
     out = []
-    for k, dua in TEKRAR:
+    for n, (k, dua) in enumerate(TEKRAR + TEKRAR3):
         body, c = R.ayet(k, "Kur'an'daki Dualar" if dua else "Kur'an-ı Kerim")
-        text = f"{ref(k)}.\n\n{c}" + (f"\n\n{AMIN}" if dua else "")
+        head = f"{ref(k)}." if n < len(TEKRAR) else f"Bir kez daha: {ref(k)}."
+        text = f"{head}\n\n{c}" + (f"\n\n{AMIN}" if dua else "")
         tags = "#dua #kurandakidualar #rabbena #amin #ayet #kuran #islam #müslüman #hakyol" if dua else R.TAGS["ayet"]
         out.append({"kind": "single", "slot": "tekrar", "cards": [body], "caption": cap(text, tags)})
     return out
