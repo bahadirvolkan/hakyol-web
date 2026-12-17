@@ -387,7 +387,15 @@ LEAD_SHOW_WORDS = 12
 
 def one_cikan(d):
     import publish as P
-    rows = P.call("GET", f"{CAMPAIGN}/comments", fields="text,like_count,username", limit=100).get("data", [])
+    # 12-17: 100+ yorumda yalnız ilk sayfa okunuyordu, 125 kalplik birinci listede yoktu. Tüm sayfalar.
+    rows, after = [], None
+    for _ in range(20):
+        r = P.call("GET", f"{CAMPAIGN}/comments", fields="text,like_count,username", limit=100,
+                   **({"after": after} if after else {}))
+        rows += r.get("data", [])
+        after = r.get("paging", {}).get("cursors", {}).get("after") if r.get("paging", {}).get("next") else None
+        if not after:
+            break
     out = []
     for r in sorted(rows, key=lambda r: -(r.get("like_count") or 0)):
         if r.get("username") == "hakyol.app" or "?" in (r.get("text") or ""):
