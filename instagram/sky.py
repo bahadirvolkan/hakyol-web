@@ -30,7 +30,7 @@ body{color:#F5F3EC;font-family:'Manrope',sans-serif;position:relative;text-shado
 .ref{font-size:26px;color:#E6E9F0;margin-top:0}
 .follow{position:static;margin-top:44px}
 .follow div{background:rgba(11,18,32,.55)}
-.shade{position:absolute;left:-200px;right:-200px;top:520px;bottom:520px;background:radial-gradient(ellipse at center,rgba(8,14,28,.6) 0%,rgba(8,14,28,.35) 45%,transparent 72%)}
+.shade{position:absolute;left:-200px;right:-200px;top:520px;bottom:520px;background:radial-gradient(ellipse at center,rgba(6,16,12,.6) 0%,rgba(6,16,12,.35) 45%,transparent 72%)}
 .frame{inset:44px}
 """
 
@@ -112,7 +112,7 @@ GROUPS = [
     ".inner>*:not(.kicker):not(.title),.follow,.foot{visibility:hidden}",
     ".frame,.kicker,.title,.ref,.follow,.foot{visibility:hidden}"
     "body:before{content:'';position:absolute;left:-200px;right:-200px;top:380px;bottom:420px;"
-    "background:radial-gradient(ellipse at center,rgba(8,14,28,.6) 0%,rgba(8,14,28,.35) 45%,transparent 72%)}",
+    "background:radial-gradient(ellipse at center,rgba(6,16,12,.6) 0%,rgba(6,16,12,.35) 45%,transparent 72%)}",
     ".frame,.inner>*:not(.ref){visibility:hidden}",
 ]
 
@@ -198,7 +198,7 @@ body{background:transparent!important;color:#F5F3EC;font-family:'Manrope',sans-s
 .follow div{background:rgba(11,18,32,.55)}
 .send svg{width:64px;height:64px;margin-left:18px;vertical-align:-6px;color:#D4AF37}
 .hook{font-family:'Playfair Display',serif;font-size:80px;font-weight:700;color:#F2D58C;line-height:1.2}
-.shade{position:absolute;left:-200px;right:-200px;top:420px;bottom:560px;background:radial-gradient(ellipse at center,rgba(8,14,28,.62) 0%,rgba(8,14,28,.38) 50%,transparent 76%)}
+.shade{position:absolute;left:-200px;right:-200px;top:420px;bottom:560px;background:radial-gradient(ellipse at center,rgba(6,16,12,.62) 0%,rgba(6,16,12,.38) 50%,transparent 76%)}
 """
 # Önce sığdır (yazı küçülür), sonra her harfin kutusunu ölç: [[sol, üst, sağ, alt], ...] boşluklar hariç.
 FLOW_JS = """<script>document.fonts.ready.then(function(){var m=document.querySelector('.mid'),t=m.firstElementChild;

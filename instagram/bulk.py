@@ -252,10 +252,15 @@ def lead_story(sent):
 
 PROMO_RAW = "https://raw.githubusercontent.com/bahadirvolkan/hakyol-web/main/instagram/promo"
 PROMO_FROM = date(2026, 12, 24)  # 12-23 akşamı yerel olarak atıldı
+PROMO_START, PROMO_DAYS, PROMO_COUNT = date(2026, 12, 23), 2, 6  # sürüm her 2 günde bir değişir (promo/make.py)
+
+
+def promo_n(d):
+    return (d - PROMO_START).days // PROMO_DAYS % PROMO_COUNT + 1
 
 
 def promo_today(sent):
-    """12-23 kullanıcı: tanıtım reels'i (instagram/promo/) her akşam 20:00. O günün normal ayet reels'inin yerine geçer;
+    """12-23 kullanıcı: tanıtım reels'i (instagram/promo/, 6 sürüm, Besmele ile açılır) her akşam 20:00. O günün normal ayet reels'inin yerine geçer;
     zincir 19:00-20:00 arasındaki turu 20:00'ye kaydırır. ig-sent'e "promo-<gün>" yazılır."""
     d = datetime.now(TSI).date()
     return d >= PROMO_FROM and f"promo-{d}" not in sent
@@ -270,7 +275,9 @@ def main():
         mark = f"promo-{datetime.now(TSI).date()}"
         print("tanıtım reels'i", mark)
         if "--dry" not in sys.argv:
-            publish(f"{PROMO_RAW}/tanitim_reels.mp4", (HERE / "promo" / "tanitim.txt").read_text().strip(), mark, "promo",
+            n = promo_n(datetime.now(TSI).date())
+            print("sürüm", n)
+            publish(f"{PROMO_RAW}/tanitim_{n}.mp4", (HERE / "promo" / f"tanitim_{n}.txt").read_text().strip(), mark, "promo",
                     google=False)
             mark_sent(mark)
         return
