@@ -273,6 +273,9 @@ def page(body, story=False):
         small, big = "Duanızı kime ediyorsanız onu etiketleyin.", "Siz de duanızı hediye gönderimize yazın."
     elif "Öne Çıkan Dualar" in body or "Üç Aylar Başladı" in body or '"title">Son Gün<' in body:
         small, big = "Çekiliş değil: en çok kalp alan dua kazanır.", "Siz de duanızı hediye gönderimize yazın."
+    elif "Namaz Vakti Uygulaması</div>" in body:  # 12-23 uygulama tanıtım reels/hikâye açılış-kapanış kartı
+        small = "Kıble, Kur'an-ı Kerim, dualar, zikirmatik."
+        big = "Linke dokunun, ücretsiz indirin." if "<!--hikaye-->" in body else "İndirme linki için yoruma İNDİR yazın."
     elif '"title">Kazanan<' in body:  # 12-18 kampanya sonucu hikâyesi
         small, big = "Katılan herkese teşekkür ederiz. Dualarınız kabul olsun.", "Kazananımıza mesajla ulaşıyoruz."
     elif "Hayırlı Sabahlar" in body:

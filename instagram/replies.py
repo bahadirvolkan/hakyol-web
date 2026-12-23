@@ -131,6 +131,23 @@ def place_for(text):
     return None
 
 
+# 12-23: tanıtım reels'i "yoruma İNDİR yazın". Bağlantı hakyol.app/indir?k=<kod> (tık + mağaza kampanyası sayılır,
+# marketing/scripts/ig_attrib.py). Kod medya başına; listede yoksa genel "ig_dm".
+INDIR_WORDS = {"indir", "indirme", "link", "linki", "linkini", "indirme linki", "uygulama", "uygulamayi", "indir lutfen"}
+PROMO = {}  # medya id -> kod, ör. {"1789...": "ig_tanitim_1223"}
+
+
+def wants_link(text):
+    return re.sub(r"[^a-z ]", "", norm(text)).strip() in INDIR_WORDS
+
+
+def send_link(c, kod):
+    text = (f"Hakyol'u ücretsiz indirin: https://hakyol.app/indir?k={kod}\n\n"
+            "Vakit girince ezan sesiyle haber verir; üyelik yok. Hayırlı ibadetler.")
+    P.call("POST", f"{P.IG_USER}/messages", recipient=json.dumps({"comment_id": c["id"]}), message=json.dumps({"text": text}))
+    P.call("POST", f"{c['id']}/replies", message="İndirme linkini mesaj kutunuza gönderdik. Hayırlı ibadetler.")
+
+
 def send_city(c, place):
     name, url = place
     text = (f"{name} namaz vakitleri: {url}\n\n"
@@ -165,6 +182,19 @@ def run(dry=False, media_limit=25):
                     done += 1
                     if done >= MAX_PER_RUN:
                         return done
+                continue
+            if wants_link(c.get("text") or ""):
+                kod = PROMO.get(m["id"], "ig_dm")
+                print("link", repr(c["text"][:40]), "->", kod)
+                if not dry:
+                    try:
+                        send_link(c, kod)
+                    except SystemExit as e:
+                        print("link mesajı hatası:", e)
+                        continue
+                done += 1
+                if done >= MAX_PER_RUN:
+                    return done
                 continue
             place = place_for(c.get("text") or "")
             if place:
