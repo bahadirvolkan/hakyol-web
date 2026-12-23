@@ -12,7 +12,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import places as PL
@@ -250,11 +250,30 @@ def lead_story(sent):
         print("öne çıkan hikâye hatası:", e)
 
 
+PROMO_RAW = "https://raw.githubusercontent.com/bahadirvolkan/hakyol-web/main/instagram/promo"
+PROMO_FROM = date(2026, 12, 24)  # 12-23 akşamı yerel olarak atıldı
+
+
+def promo_today(sent):
+    """12-23 kullanıcı: tanıtım reels'i (instagram/promo/) her akşam 20:00. O günün normal ayet reels'inin yerine geçer;
+    zincir 19:00-20:00 arasındaki turu 20:00'ye kaydırır. ig-sent'e "promo-<gün>" yazılır."""
+    d = datetime.now(TSI).date()
+    return d >= PROMO_FROM and f"promo-{d}" not in sent
+
+
 def main():
     queue = json.loads((HERE / "queue.json").read_text())
     keys, today = published()
     sent = sent_ids()
     lead_story(sent)
+    if datetime.now(TSI).hour >= 20 and promo_today(sent):
+        mark = f"promo-{datetime.now(TSI).date()}"
+        print("tanıtım reels'i", mark)
+        if "--dry" not in sys.argv:
+            publish(f"{PROMO_RAW}/tanitim_reels.mp4", (HERE / "promo" / "tanitim.txt").read_text().strip(), mark, "promo",
+                    google=False)
+            mark_sent(mark)
+        return
     keys |= sent
     extra = None  # 11-20: ek videolar ayrı iş (extra.py, tam saatinde); zincir karışmaz
     if extra:
@@ -297,8 +316,8 @@ def main():
     publish(f"{RAW}/{mp4.name}", with_cta(item), item["id"], item["kind"], thumb)
 
 
-def publish(url, caption, item_id, kind, thumb=1000):
-    caption = P.add_google(caption)
+def publish(url, caption, item_id, kind, thumb=1000, google=True):
+    caption = P.add_google(caption) if google else caption
     for _ in range(10):  # raw.githubusercontent push'tan hemen sonra 404 verebilir
         try:
             P.urllib.request.urlopen(P.urllib.request.Request(url, method="HEAD"), timeout=20)
@@ -348,6 +367,10 @@ if __name__ == "__main__":
         if 2 <= tsi.tm_hour < 7:  # TSİ gece: yayın yok
             print("gece, tur bitti")
             break
+        if tsi.tm_hour == 19 and promo_today(sent_ids()):  # tanıtım tam 20:00'de çıksın (wait_gap 60 dk)
+            wait = 3600 - tsi.tm_min * 60 - tsi.tm_sec + 5
+            print(f"tanıtım için 20:00 bekleniyor ({wait // 60} dk)")
+            time.sleep(wait)
         if tsi.tm_wday == 4 and 7 <= tsi.tm_hour < 13:  # Cuma sabahı cuma.py'nin (11-22 kullanıcı: 07:30-12:30 saat başı)
             print("cuma penceresi, atlandı")
             continue

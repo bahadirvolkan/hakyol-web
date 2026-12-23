@@ -134,7 +134,16 @@ def place_for(text):
 # 12-23: tanıtım reels'i "yoruma İNDİR yazın". Bağlantı hakyol.app/indir?k=<kod> (tık + mağaza kampanyası sayılır,
 # marketing/scripts/ig_attrib.py). Kod medya başına; listede yoksa genel "ig_dm".
 INDIR_WORDS = {"indir", "indirme", "link", "linki", "linkini", "indirme linki", "uygulama", "uygulamayi", "indir lutfen"}
-PROMO = {}  # medya id -> kod, ör. {"1789...": "ig_tanitim_1223"}
+PROMO = {}  # medya id -> kod (elle); yoksa tanıtım açıklamalı reels "ig_tanitim_<aagg>", diğerleri "ig_dm"
+PROMO_MARK = "yoruma İNDİR yazın"
+
+
+def promo_kod(m):
+    if m["id"] in PROMO:
+        return PROMO[m["id"]]
+    if PROMO_MARK in (m.get("caption") or ""):
+        return "ig_tanitim_" + m.get("timestamp", "")[5:10].replace("-", "")
+    return "ig_dm"
 
 
 def wants_link(text):
@@ -158,7 +167,7 @@ def send_city(c, place):
 
 def run(dry=False, media_limit=25):
     done = 0
-    media = P.call("GET", f"{P.IG_USER}/media", fields="id,comments_count", limit=media_limit)["data"]
+    media = P.call("GET", f"{P.IG_USER}/media", fields="id,comments_count,caption,timestamp", limit=media_limit)["data"]
     if not any(m["id"] == CAMPAIGN for m in media):
         media.append({"id": CAMPAIGN, "comments_count": 1})
     for m in media:
@@ -184,7 +193,7 @@ def run(dry=False, media_limit=25):
                         return done
                 continue
             if wants_link(c.get("text") or ""):
-                kod = PROMO.get(m["id"], "ig_dm")
+                kod = promo_kod(m)
                 print("link", repr(c["text"][:40]), "->", kod)
                 if not dry:
                     try:
