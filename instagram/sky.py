@@ -69,7 +69,7 @@ def build(source, start, crop_x, key, mp4, kicker="Hayırlı Cumalar"):
         inputs += ["-loop", "1", "-framerate", "30", "-t", str(SECS), "-i", str(p)]
     inputs += ["-ss", f"{a_start:.1f}", "-t", str(SECS), "-i", str(track)]
     fc = (f"[0:v]setpts=(PTS-STARTPTS)/{SPEED},fps=30,crop=608:1080:{crop_x}:0,scale=1080:1920:flags=lanczos,"
-          f"drawbox=c=0x0B1220@0.28:t=fill,trim=duration={SECS}[bg];")
+          f"drawbox=c=0x07110D@0.28:t=fill,trim=duration={SECS}[bg];")
     last = "bg"
     for i, (st, d) in enumerate(fades):
         fc += f"[{i + 1}:v]format=rgba,fade=t=in:st={st}:d={d}:alpha=1[l{i}];[{last}][l{i}]overlay=0:0[v{i}];"
@@ -131,7 +131,7 @@ def card_layers(body, stem):
 
 
 def background(seed, cache, pool=None):
-    """Öğeye göre sabit bir arka plan klibi (indirip önbellekte tutar). pool: ad öneki ("cami": kandil kartları)."""
+    """Öğeye göre sabit bir arka plan klibi (indirip önbellekte tutar). pool: ad öneki ya da önek demeti ("cami": kandil kartları)."""
     import urllib.request
     import zlib
     names = [b for b in BACKGROUNDS if b.startswith(pool)] if pool else BACKGROUNDS
@@ -158,7 +158,7 @@ def compose(bg, layers, mp4, seed, secs=CARD_SECS):
     for p in layers:
         inputs += ["-loop", "1", "-framerate", "30", "-t", str(secs), "-i", str(p)]
     inputs += ["-ss", f"{a_start:.1f}", "-t", str(secs), "-i", str(track)]
-    fc = f"[0:v]drawbox=c=0x0B1220@{dim(bg)}:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
+    fc = f"[0:v]drawbox=c=0x07110D@{dim(bg)}:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
     last = "bg"
     for i in range(len(layers)):
         fc += f"[{last}][{i + 1}:v]overlay=0:0[v{i}];"
@@ -267,7 +267,7 @@ def flow_reel(title, ref, meal, send, mp4, seed, kicker="Hakyol"):
                                capture_output=True, text=True, check=True).stdout)
     a_start = rnd.uniform(5, dur - secs - 5)
     # 10 sn'lik gökyüzü klibi yarı hızda (20 sn) ve döngüde: uzun pasajda da arka plan akar.
-    fc = (f"[0:v]setpts=2.0*PTS,fps=30,drawbox=c=0x0B1220@{dim(bg) + 0.02:.2f}:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
+    fc = (f"[0:v]setpts=2.0*PTS,fps=30,drawbox=c=0x07110D@{dim(bg) + 0.02:.2f}:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
           f"[bg][1:v]overlay=0:0[b];[b][2:v]overlay=0:0,format=yuv420p[v];"
           f"[3:a]loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.6,afade=t=out:st={secs - 1.2}:d=1.2,aresample=44100[a]")
     proc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", str(bg),

@@ -173,7 +173,7 @@ CSS = (
     + """
 *{margin:0;box-sizing:border-box}
 html,body{width:1080px;height:1350px;overflow:hidden}
-body{background:radial-gradient(ellipse at 50% 0%,#1A2742 0%,#0B1220 55%,#070C16 100%);color:#F5F3EC;font-family:'Manrope',sans-serif;position:relative}
+body{background:radial-gradient(ellipse at 50% 0%,#1C4A39 0%,#0B1916 55%,#06100C 100%);color:#F5F3EC;font-family:'Manrope',sans-serif;position:relative}
 .pattern{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='1.2'%3E%3Cpath d='M60 6l15 39 39 15-39 15-15 39-15-39L6 60l39-15z'/%3E%3Crect x='32' y='32' width='56' height='56' transform='rotate(45 60 60)'/%3E%3C/g%3E%3C/svg%3E")}
 .frame{position:absolute;inset:44px;border:2px solid rgba(212,175,55,.45);border-radius:36px}
 .frame:after{content:'';position:absolute;inset:12px;border:1px solid rgba(212,175,55,.18);border-radius:28px}
@@ -276,6 +276,8 @@ def page(body, story=False):
     elif "Namaz Vakti Uygulaması</div>" in body:  # 12-23 uygulama tanıtım reels/hikâye açılış-kapanış kartı
         small = "Kıble, Kur'an-ı Kerim, dualar, zikirmatik."
         big = "Linke dokunun, ücretsiz indirin." if "<!--hikaye-->" in body else "İndirme linki için yoruma İNDİR yazın."
+    elif '"title">Kazanan Cuma' in body:  # 12-23 sonuç günü duyurusu
+        small, big = "Katılan herkese teşekkür ederiz. Dualarınız kabul olsun.", "Duyuru için takipte kalın."
     elif '"title">Kazanan<' in body:  # 12-18 kampanya sonucu hikâyesi
         small, big = "Katılan herkese teşekkür ederiz. Dualarınız kabul olsun.", "Kazananımıza mesajla ulaşıyoruz."
     elif "Hayırlı Sabahlar" in body:
@@ -491,7 +493,14 @@ def main():
         name, secs = f"{d}", places.secs_for(body)
         (OUT / f"{name}.txt").write_text(cap + "\n")
     shoot(body, OUT / f"{name}.jpg", story=True)
-    places.reel(OUT / f"{name}.jpg", OUT / f"{name}.mp4", secs=secs)
+    # 12-23 kullanıcı: lacivert sabit kart bitti; hikâyeler (ve 10 sn'ye sığan gönderiler) hareketli cami/su/doğa
+    # zemininde (sky.py, bulk reels ile aynı katman yöntemi). Uzun gönderi sabit kartta kalır (zemin yeşil).
+    if "--story" in sys.argv or secs <= 10:
+        import sky
+        bg = sky.background(name, CACHE / "sky", ("cami", "su-", "doga", "v"))
+        sky.compose(bg, sky.card_layers(body, name), OUT / f"{name}.mp4", name, secs=10)
+    else:
+        places.reel(OUT / f"{name}.jpg", OUT / f"{name}.mp4", secs=secs)
     print(name, OUT / f"{name}.mp4")
 
 
