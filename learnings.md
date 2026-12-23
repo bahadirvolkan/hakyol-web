@@ -17,4 +17,4 @@
 - Son 7 gün medyan 1810 (n=127) vs önceki 7 gün 1736 (n=128); takılma %20.5 vs %19.5. Düz trend.
 - Takipçi 727; profil ziyareti 33, link dokunuşu 0 (iki gündür 0).
 - Tanıtım reels'i media.csv'de tur=tanitim olarak yok (tür 'diger' ve son kayıt 12-12); tanıtım tekrarı analizi yapılamadı, veri toplama/etiketleme kontrol edilmeli.
-- Kötü 6 zemin hâlâ havuzda: son 3 günde 13 takılanın 8'i bunlardan (v570x2, v572, v51601 hariç; bg07x2, bg01 vb. karışık).
+- Kötü 6 zemin hâlâ havuzda: son 3 günde 13 takılanın 5'i bunlardan (v570 x2, v572, bg07 x2); kalanı v10993 x2, v2208, v51601, bg01, bg10, doga-8, su-4.
