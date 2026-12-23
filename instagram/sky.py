@@ -131,12 +131,25 @@ def card_layers(body, stem):
     return [out[1], out[0], *out[2:]]
 
 
+# 12-23 günlük rapor (kullanıcı onayı): bu 6 zemin 9-22 Ara arası 25 reels'te %80 takıldı (diğerleri %13). Havuzdan çıktı.
+# Liste BACKGROUNDS'ta kalır: report.py eski reels'in zeminini EXCLUDED_FROM öncesi tam listeyle hesaplar.
+EXCLUDED = {"v570", "v572", "v51600", "bg06", "bg07", "bg09"}
+EXCLUDED_FROM = "2026-12-23 18:00"  # TSİ
+
+
+def pick(seed, pool=None, when=None):
+    """Zemin adı. when (TSİ 'YYYY-MM-DD HH:MM') EXCLUDED_FROM'dan önceyse eski (tam) havuz."""
+    import zlib
+    names = [b for b in BACKGROUNDS if b.startswith(pool)] if pool else list(BACKGROUNDS)
+    if when is None or when >= EXCLUDED_FROM:
+        names = [b for b in names if b not in EXCLUDED] or names
+    return names[zlib.crc32(seed.encode()) % len(names)]
+
+
 def background(seed, cache, pool=None):
     """Öğeye göre sabit bir arka plan klibi (indirip önbellekte tutar). pool: ad öneki ya da önek demeti ("cami": kandil kartları)."""
     import urllib.request
-    import zlib
-    names = [b for b in BACKGROUNDS if b.startswith(pool)] if pool else BACKGROUNDS
-    name = names[zlib.crc32(seed.encode()) % len(names)]
+    name = pick(seed, pool)
     f = cache / f"{name}.mp4"
     if not f.exists():
         cache.mkdir(parents=True, exist_ok=True)

@@ -19,7 +19,6 @@ import subprocess
 import sys
 import urllib.parse
 import urllib.request
-import zlib
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -67,16 +66,15 @@ def insights(m):
         return {}
 
 
-def bg_name(item_id, pool=None):
-    names = [b for b in sky.BACKGROUNDS if b.startswith(pool)] if pool else sky.BACKGROUNDS
-    return names[zlib.crc32(item_id.encode()) % len(names)]
+def bg_name(item_id, pool=None, when=None):
+    return sky.pick(item_id, pool, when)
 
 
 def bg_cat(name):
     return ("gokyuzu" if name.startswith("bg") else name.split("-")[0] if "-" in name else "mixkit-su") if name else ""
 
 
-def classify(caption, by_key):
+def classify(caption, by_key, when=None):
     cap = caption or ""
     if "yoruma İNDİR yazın" in cap:
         return "tanitim", "", ""
@@ -86,7 +84,7 @@ def classify(caption, by_key):
     if not item:
         return "diger", "", ""
     kind = "tekrar" if item.get("slot") == "tekrar" or cap.startswith("Bir kez daha") else item["kind"]
-    bg = bg_name(item["id"], item.get("bg")) if item["kind"] == "single" else bg_name(item["id"])
+    bg = bg_name(item["id"], item.get("bg") if item["kind"] == "single" else None, when)
     return kind, bg, bg_cat(bg)
 
 
@@ -131,7 +129,7 @@ def main():
     rows = []
     for m, v in sorted(zip(reels, ins), key=lambda mv: mv[0]["timestamp"]):
         t = datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z").astimezone(TSI)
-        kind, bg, cat = classify(m.get("caption"), by_key)
+        kind, bg, cat = classify(m.get("caption"), by_key, t.strftime("%Y-%m-%d %H:%M"))
         first = next((p for p in bulk.strip_cta((m.get("caption") or "").strip()).split("\n\n") if p.strip()), "")[:70].replace("\n", " ")
         rows.append({"id": m["id"], "zaman": t.strftime("%Y-%m-%d %H:%M"), "gun": str(t.date()), "saat": t.hour,
                      "haftagunu": t.weekday(), "yas_saat": int((NOW - t).total_seconds() // 3600), "tur": kind,
