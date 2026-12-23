@@ -127,7 +127,8 @@ def card_layers(body, stem):
                         "--default-background-color=00000000", "--window-size=1080,1920", "--virtual-time-budget=5000",
                         f"--screenshot={png}", f"file://{src}"], check=True, capture_output=True)
         out.append(png)
-    return out
+    # 12-23: gölge katmanı (GROUPS[1]) başlığın üstüne biniyor, başlığı soluklaştırıyordu; gölge en alta.
+    return [out[1], out[0], *out[2:]]
 
 
 def background(seed, cache, pool=None):

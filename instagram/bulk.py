@@ -266,11 +266,46 @@ def promo_today(sent):
     return d >= PROMO_FROM and f"promo-{d}" not in sent
 
 
+SPECIAL_RAW = "https://raw.githubusercontent.com/bahadirvolkan/hakyol-web/main/instagram/special"
+
+
+def special_today(sent):
+    """12-23: tek seferlik özel reels (special/special.json, gün -> saat/video/açıklama). Yalnız approved=true olanlar
+    (kullanıcı onayı). O saatten sonraki ilk turda normal reels'in yerine geçer; story=true ise aynı video hikâye de olur."""
+    d = str(datetime.now(TSI).date())
+    s = json.loads((HERE / "special" / "special.json").read_text()).get(d)
+    return s if s and s.get("approved") and f"special-{d}" not in sent else None
+
+
+def story_video(url):
+    c = P.call("POST", f"{P.IG_USER}/media", media_type="STORIES", video_url=url)["id"]
+    for _ in range(72):
+        if P.call("GET", c, fields="status_code")["status_code"] in ("FINISHED", "ERROR"):
+            break
+        time.sleep(5)
+    P.call("POST", f"{P.IG_USER}/media_publish", creation_id=c)
+
+
 def main():
     queue = json.loads((HERE / "queue.json").read_text())
     keys, today = published()
     sent = sent_ids()
     lead_story(sent)
+    sp = special_today(sent)
+    if sp and datetime.now(TSI).hour >= sp["hour"]:
+        mark = f"special-{datetime.now(TSI).date()}"
+        print("özel reels", mark, sp["video"])
+        if "--dry" not in sys.argv:
+            url = f"{SPECIAL_RAW}/{sp['video']}"
+            publish(url, (HERE / "special" / sp["caption"]).read_text().strip(), mark, "special", google=False)
+            mark_sent(mark)
+            if sp.get("story"):
+                try:
+                    story_video(url)
+                    print("özel hikâye yayınlandı")
+                except BaseException as e:  # noqa: BLE001
+                    print("özel hikâye hatası:", e)
+        return
     if datetime.now(TSI).hour >= 20 and promo_today(sent):
         mark = f"promo-{datetime.now(TSI).date()}"
         print("tanıtım reels'i", mark)
@@ -374,9 +409,11 @@ if __name__ == "__main__":
         if 2 <= tsi.tm_hour < 7:  # TSİ gece: yayın yok
             print("gece, tur bitti")
             break
-        if tsi.tm_hour == 19 and promo_today(sent_ids()):  # tanıtım tam 20:00'de çıksın (wait_gap 60 dk)
-            wait = 3600 - tsi.tm_min * 60 - tsi.tm_sec + 5
-            print(f"tanıtım için 20:00 bekleniyor ({wait // 60} dk)")
+        sent_now = sent_ids()
+        sp = special_today(sent_now)
+        if (tsi.tm_hour == 19 and promo_today(sent_now)) or (sp and tsi.tm_hour == sp["hour"] - 1):
+            wait = 3600 - tsi.tm_min * 60 - tsi.tm_sec + 5  # tanıtım/özel reels tam saatinde çıksın (wait_gap 60 dk)
+            print(f"tanıtım/özel için tam saat bekleniyor ({wait // 60} dk)")
             time.sleep(wait)
         if tsi.tm_wday == 4 and 7 <= tsi.tm_hour < 13:  # Cuma sabahı cuma.py'nin (11-22 kullanıcı: 07:30-12:30 saat başı)
             print("cuma penceresi, atlandı")

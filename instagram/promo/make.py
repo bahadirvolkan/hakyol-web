@@ -44,9 +44,7 @@ CAPTION_REST = """Namaz vakitleri (81 il, 973 ilçe), kıble bulucu, Kur'an-ı K
 
 
 def card(bg, layers, start, secs, out):
-    """Hareketli zemin + saydam kart katmanları, sessiz. Gölge katmanı (Besmele de onda) başlığın altına alınır;
-    sky.GROUPS sırasıyla gölge başlığı soluklaştırıyordu."""
-    layers = [layers[1], layers[0], *layers[2:]]
+    """Hareketli zemin + saydam kart katmanları (sky.card_layers sırası: gölge en altta), sessiz."""
     inputs = ["-ss", str(start), "-i", str(bg)]
     for p in layers:
         inputs += ["-loop", "1", "-framerate", "30", "-t", str(secs), "-i", str(p)]
