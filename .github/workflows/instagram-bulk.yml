@@ -76,4 +76,5 @@ jobs:
           [ "$wait" -gt 0 ] || wait=0
           echo "07:00 TSİ'ye $wait sn"; sleep "$wait"
           gh workflow run instagram-bulk.yml --ref main --repo "$GITHUB_REPOSITORY"
+          gh workflow run instagram-report.yml --ref main --repo "$GITHUB_REPOSITORY" || true
           if [ "$(TZ=Europe/Istanbul date +%u)" = 5 ]; then gh workflow run instagram-cuma.yml --ref main --repo "$GITHUB_REPOSITORY"; fi
