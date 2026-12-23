@@ -273,6 +273,8 @@ def page(body, story=False):
         small, big = "Duanızı kime ediyorsanız onu etiketleyin.", "Siz de duanızı hediye gönderimize yazın."
     elif "Öne Çıkan Dualar" in body or "Üç Aylar Başladı" in body or '"title">Son Gün<' in body:
         small, big = "Çekiliş değil: en çok kalp alan dua kazanır.", "Siz de duanızı hediye gönderimize yazın."
+    elif '"title">Kazanan<' in body:  # 12-18 kampanya sonucu hikâyesi
+        small, big = "Katılan herkese teşekkür ederiz. Dualarınız kabul olsun.", "Kazananımıza mesajla ulaşıyoruz."
     elif "Hayırlı Sabahlar" in body:
         small, big = "Hayırlı sabahlar, hayırlı işler.", "Güne bir ayetle başlamak için takip edin."
     # 11-22 kullanıcı: tek ayet/hadis/dua kartında üst satır "Bu ... en sevdiklerine gönder." + gönder simgesi,
