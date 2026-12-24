@@ -214,9 +214,18 @@ document.fonts.ready.then(function(){
   if(f){var need=w.getBoundingClientRect().bottom-(f.getBoundingClientRect().top-36);
     if(need>parseFloat(getComputedStyle(w).paddingBottom))w.style.paddingBottom=need+'px';}
   function over(){var cs=getComputedStyle(w);return inner.offsetHeight>w.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}
+  function px(e){return parseFloat(getComputedStyle(e).fontSize)}
+  // 12-24 kullanıcı (takipçi "harfler büyük olsun"): 9:16 kartta meal öncelikli. Önce Arapça küçülür, meal 48 px
+  // altına inmez; yine sığmazsa Arapça satır (ve bir çizgi) çıkar, en son meal küçülür. Feed kartı eski sırada.
+  if(getComputedStyle(document.body).getPropertyValue('--meal-first').trim()){
+    for(var i=0;i<60&&over()&&a&&px(a)>34;i++)a.style.fontSize=(px(a)-2)+'px';
+    for(var i=0;i<60&&over()&&m&&px(m)>48;i++)m.style.fontSize=(px(m)-2)+'px';
+    if(over()&&a){a.remove();a=null;var r=document.querySelector('.rule');if(r)r.remove();}
+    for(var i=0;i<60&&over()&&m&&px(m)>30;i++)m.style.fontSize=(px(m)-2)+'px';
+  }
   for(var i=0;i<60&&over();i++){
-    if(m&&parseFloat(getComputedStyle(m).fontSize)>30)m.style.fontSize=(parseFloat(getComputedStyle(m).fontSize)-2)+'px';
-    if(a&&parseFloat(getComputedStyle(a).fontSize)>32)a.style.fontSize=(parseFloat(getComputedStyle(a).fontSize)-2)+'px';
+    if(m&&px(m)>30)m.style.fontSize=(px(m)-2)+'px';
+    if(a&&px(a)>32)a.style.fontSize=(px(a)-2)+'px';
   }
   if(over()&&a)a.remove();
   document.body.setAttribute('data-done','1');
@@ -228,6 +237,9 @@ document.fonts.ready.then(function(){
 # Takip daveti büyük kutu, alttan 520 px: reels açıklama katmanının üstünde kalır (11-14).
 STORY_CSS = """
 html,body{height:1920px}
+body{--meal-first:1}
+.meal{font-size:64px}
+.ar{font-size:44px}
 .wrap{padding:300px 90px 640px}
 .foot{bottom:330px}
 .follow{bottom:520px}
