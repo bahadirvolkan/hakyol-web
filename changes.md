@@ -5,3 +5,4 @@
 - 2026-12-23 18:42 TSİ: ayet kartlarında gölge katmanı başlığın altına alındı (başlık daha net).
 - 2026-12-23 20:24 TSİ: ilk tanıtım reels'i (yerelden). 2026-12-24'ten itibaren her akşam 20:00 zincirden; 6 sürüm (Besmele açılış, farklı başlık+zemin), sürüm 2 günde bir değişir (24 Ara sürüm 1, 25-26 sürüm 2...). Tanıtım ~29 sn: açılış kartı 3,2 sn + App Store önizleme videosu + kapanış kartı.
 - 2026-12-25 22:00 TSİ: Üç Aylar kampanyası kazanan duyurusu reels + hikâye (tur 'diger' görünebilir).
+- 2026-12-24 ~10:00 TSİ: tanıtım reels'i KISALTILDI (29 sn -> ~9 sn: Besmele+başlık kartı 3 sn, konuya uygun tek uygulama ekranı 2-3,5 sn, kapanış 3 sn). İlk kısa: 24 Ara 20:00. Sebep: uzun sürüm 23 Ara 555 izlenme, 1,9 sn ort. izleme.
