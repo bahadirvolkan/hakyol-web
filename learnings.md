@@ -21,7 +21,7 @@
 - Dün (23 Ara) 20 reels, toplam izlenme 28617 (önceki gün 38744), medyan 1586 (~30 sa, olgunlaşmadı); 24 sa+ takılan 4 (v50566, v572, v51600, v529). Hesap erişimi 13925 (önceki gün 18275).
 - Son 7 gün medyan 1853 (n=116) vs önceki 7 gün 1751 (n=129); takılma %18.1 vs %20.2. Hafif iyileşme, anlamlı değil.
 - Takipçi 734 (+7); profil ziyareti 47, link dokunuşu 0 (üç gündür 0).
-- Kötü zeminler hâlâ havuzda: dün v572 ve v51600 yine takıldı; son 3 günde 11 takılanın 8'i bu zemin ailesinden (v51601, bg01, v570x2, v2208, bg07 vb. dahil).
+- Kötü zeminler hâlâ havuzda: dün v572 ve v51600 yine takıldı; son 3 günde (rapor listesi) 11 takılanın 6'sı kötü liste/bg10 kaynaklı (v570 x2, bg07 x2, v51601, bg10); kalan 5 başka zemin.
 - Yeni takılan zeminler (v529, v50566) normalde iyi: tek seferlik, hüküm yok.
 - Tanıtım reels'i ilk kez tur=tanitim: 542 izlenme, 1.9 sn.
 - Günlük toplam izlenme 14 günde 25-39 bin bandında, 23 Ara en düşük yarısında.
