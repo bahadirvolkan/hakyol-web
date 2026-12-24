@@ -1,9 +1,11 @@
 """Tanıtım reels'i sürümleri (12-23 kullanıcı: her akşam 20:00 bir tane; başta Besmele; birkaç paylaşımda bir metin ve
 zemin değişsin). Yerelde çalışır, çıktılar commit'lenir: promo/tanitim_<n>.mp4 + tanitim_<n>.txt.
 Akış: açılış kartı (Besmele + başlık) hareketli zemin üstünde -> App Store önizleme videosu -> kapanış kartı (İNDİR çağrısı).
-Sıra bulk.promo_video(): her sürüm PROMO_DAYS gün üst üste.
+12-24: 29 sn'lik uzun sürüm reels'te 1,9 sn izlendi (555 izlenme); kullanıcı onayıyla reels kısa (~9 sn: kart 3 sn +
+sürümün konusuna uygun tek uygulama ekranı + kapanış 3 sn) -> tanitim_<n>.mp4. Uzun sürüm hikâye için: tanitim_<n>_uzun.mp4.
+Sıra bulk.promo_n(): her sürüm PROMO_DAYS gün üst üste.
 
-    cd instagram && python3 promo/make.py [n ...]
+    cd instagram && python3 promo/make.py [--uzun] [n ...]
 """
 import random
 import subprocess
@@ -16,7 +18,11 @@ import render as R  # noqa: E402
 import sky  # noqa: E402
 
 APP_VIDEO = Path("/Volumes/WORK/Projects/hakyol/marketing/aso/screenshots-2.1/video_out/tr.mp4")
-OPEN_SECS, CLOSE_SECS, SPEED = 3.2, 3.5, 1.15
+OPEN_SECS, CLOSE_SECS, SPEED = 3.2, 3.5, 1.15  # uzun
+SHORT_OPEN, SHORT_CLOSE = 3.0, 3.0
+# Önizleme videosunda (25,85 sn) bölümler: 0-3 vakit/ezan, 3-12 kart, 12-15 dualar, 15,6-18 kıble, 18,2-21,9 Kur'an,
+# 22,2-25,8 Esma-ül Hüsna. Sürüm -> (başlangıç, süre), konuyla eşleşir.
+CLIPS = {1: (0.1, 2.8), 2: (15.7, 2.3), 3: (0.1, 2.8), 4: (18.3, 3.4), 5: (0.1, 2.8), 6: (22.2, 3.5)}
 BESMELE = ('<div style="font-family:\'Playfair Display\',serif;font-style:italic;font-size:44px;color:#f3ead2;'
            'margin-bottom:56px">Bismillâhirrahmânirrahîm</div>')
 KICKER = '<div class="kicker">Hakyol · Namaz Vakti Uygulaması</div>'
@@ -59,21 +65,27 @@ def card(bg, layers, start, secs, out):
     return out
 
 
-def make(n):
+def make(n, short=True):
     title, sub, bg_name, lead = VARIANTS[n - 1]
     bg = sky.background(bg_name, R.CACHE / "sky", bg_name)
     body = f'{KICKER}<div class="title">{title}</div><div class="ref" style="margin:18px 0 0">{sub}</div>'
     tmp = R.CACHE / "promo"
     tmp.mkdir(parents=True, exist_ok=True)
-    a = card(bg, sky.card_layers(BESMELE + body, f"promo{n}a"), 0, OPEN_SECS, tmp / f"{n}a.mp4")
-    c = card(bg, sky.card_layers(body, f"promo{n}c"), 5, CLOSE_SECS, tmp / f"{n}c.mp4")
+    op, cl = (SHORT_OPEN, SHORT_CLOSE) if short else (OPEN_SECS, CLOSE_SECS)
+    a = card(bg, sky.card_layers(BESMELE + body, f"promo{n}a"), 0, op, tmp / f"{n}a.mp4")
+    c = card(bg, sky.card_layers(body, f"promo{n}c"), 5, cl, tmp / f"{n}c.mp4")
     track = random.Random(f"promo{n}").choice(sky.MUSIC)
-    total = OPEN_SECS + 25.85 / SPEED + CLOSE_SECS
-    out = HERE / f"tanitim_{n}.mp4"
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(a), "-i", str(APP_VIDEO), "-i", str(c), "-i", str(track),
+    if short:
+        start, dur = CLIPS[n]
+        app_in, speed, total = ["-ss", str(start), "-t", str(dur), "-i", str(APP_VIDEO)], 1, op + dur + cl
+        out = HERE / f"tanitim_{n}.mp4"
+    else:
+        app_in, speed, total = ["-i", str(APP_VIDEO)], SPEED, op + 25.85 / SPEED + cl
+        out = HERE / f"tanitim_{n}_uzun.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(a), *app_in, "-i", str(c), "-i", str(track),
                     "-filter_complex",
-                    f"[0:v]fade=t=out:st={OPEN_SECS - 0.3}:d=0.3[a];"
-                    f"[1:v]setpts=PTS/{SPEED},scale=-2:1920,pad=1080:1920:(ow-iw)/2:0:color=0x0b1916,setsar=1,fps=30,"
+                    f"[0:v]fade=t=out:st={op - 0.3}:d=0.3[a];"
+                    f"[1:v]setpts=(PTS-STARTPTS)/{speed},scale=-2:1920,pad=1080:1920:(ow-iw)/2:0:color=0x0b1916,setsar=1,fps=30,"
                     "format=yuv420p,fade=t=in:d=0.3[b];"
                     "[2:v]fade=t=in:d=0.4[c];[a][b][c]concat=n=3:v=1:a=0[v];"
                     f"[3:a]atrim=0:{total:.2f},afade=t=in:d=1,afade=t=out:st={total - 2.2:.2f}:d=2.2,volume=0.8[au]",
@@ -84,5 +96,6 @@ def make(n):
 
 
 if __name__ == "__main__":
-    for n in [int(x) for x in sys.argv[1:]] or range(1, len(VARIANTS) + 1):
-        make(n)
+    nums = [int(x) for x in sys.argv[1:] if x.isdigit()] or range(1, len(VARIANTS) + 1)
+    for n in nums:
+        make(n, short="--uzun" not in sys.argv)
