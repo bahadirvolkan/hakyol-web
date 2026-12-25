@@ -3,10 +3,13 @@ zemin değişsin). Yerelde çalışır, çıktılar commit'lenir: promo/tanitim_
 Akış: açılış kartı (Besmele + başlık) hareketli zemin üstünde -> App Store önizleme videosu -> kapanış kartı (İNDİR çağrısı).
 12-24: 29 sn'lik uzun sürüm reels'te 1,9 sn izlendi (555 izlenme); kullanıcı onayıyla reels kısa (~9 sn: kart 3 sn +
 sürümün konusuna uygun tek uygulama ekranı + kapanış 3 sn) -> tanitim_<n>.mp4. Uzun sürüm hikâye için: tanitim_<n>_uzun.mp4.
+12-25 (kullanıcı onayı, günlük rapor önerisi): kısa sürümde açılış kancası Diyanet mealinden sürümün konusuna uygun tek,
+tam ayet (Besmele üstte); başlık kapanış kartında. Açılış süresi ayet uzunluğuna göre (okunabilsin). Hedef ort. izleme >2,5 sn.
 Sıra bulk.promo_n(): her sürüm PROMO_DAYS gün üst üste.
 
     cd instagram && python3 promo/make.py [--uzun] [n ...]
 """
+import html
 import random
 import subprocess
 import sys
@@ -28,6 +31,8 @@ BESMELE = ('<div style="font-family:\'Playfair Display\',serif;font-style:italic
 KICKER = '<div class="kicker">Hakyol · Namaz Vakti Uygulaması</div>'
 
 # (başlık, alt satır, zemin, açıklamanın ilk paragrafı). Yalnız uygulamada gerçekten olan özellikler.
+# AYET: sürüm -> açılış ayeti (sure:ayet); metin render.verses ile Diyanet İşleri mealinden (kendimiz yazmıyoruz).
+AYET = {1: "2:238", 2: "2:149", 3: "17:78", 4: "54:17", 5: "20:14", 6: "2:152"}
 VARIANTS = [
     ("Vakit girince ezan sesiyle haber verir", "Ücretsiz · üyelik yok · 81 il ve 973 ilçe", "cami-2",
      "Vakit girince ezan sesiyle haber veren uygulama: Hakyol."),
@@ -65,6 +70,15 @@ def card(bg, layers, start, secs, out):
     return out
 
 
+def ayet(n):
+    key = AYET[n]
+    meal = " ".join(dict.fromkeys(v[1] for v in R.verses(key)))
+    sura, num = key.split(":")
+    if meal.startswith('"') and meal.endswith('"'):  # mealin kendi tırnağı varsa ikinci tırnak eklenmez
+        meal = meal[1:-1]
+    return meal, f"{R.sura_name(sura)} Suresi {num}. ayet"
+
+
 def make(n, short=True):
     title, sub, bg_name, lead = VARIANTS[n - 1]
     bg = sky.background(bg_name, R.CACHE / "sky", bg_name)
@@ -72,7 +86,14 @@ def make(n, short=True):
     tmp = R.CACHE / "promo"
     tmp.mkdir(parents=True, exist_ok=True)
     op, cl = (SHORT_OPEN, SHORT_CLOSE) if short else (OPEN_SECS, CLOSE_SECS)
-    a = card(bg, sky.card_layers(BESMELE + body, f"promo{n}a"), 0, op, tmp / f"{n}a.mp4")
+    meal, ref = ayet(n)
+    if short:  # açılış: Besmele + ayet; ~24 harf/sn okuma + 1 sn
+        op = round(min(6.5, max(SHORT_OPEN, len(meal) / 24 + 1.0)), 1)
+        opening = (f'{BESMELE}{KICKER}<div class="meal" style="margin-top:40px">“{html.escape(meal)}”</div>'
+                   f'<div class="ref">{html.escape(ref)}</div>')
+    else:
+        opening = BESMELE + body
+    a = card(bg, sky.card_layers(opening, f"promo{n}a"), 0, op, tmp / f"{n}a.mp4")
     c = card(bg, sky.card_layers(body, f"promo{n}c"), 5, cl, tmp / f"{n}c.mp4")
     track = random.Random(f"promo{n}").choice(sky.MUSIC)
     if short:
@@ -91,7 +112,8 @@ def make(n, short=True):
                     f"[3:a]atrim=0:{total:.2f},afade=t=in:d=1,afade=t=out:st={total - 2.2:.2f}:d=2.2,volume=0.8[au]",
                     "-map", "[v]", "-map", "[au]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac",
                     "-b:a", "128k", "-movflags", "+faststart", "-shortest", str(out)], check=True)
-    (HERE / f"tanitim_{n}.txt").write_text(f"{lead}\n\n{CAPTION_REST}\n")
+    verse = f"“{meal}”\n({ref}, Diyanet İşleri meali)\n\n" if short else ""
+    (HERE / f"tanitim_{n}.txt").write_text(f"{verse}{lead}\n\n{CAPTION_REST}\n")
     print(out.name, bg_name, track.stem, title)
 
 

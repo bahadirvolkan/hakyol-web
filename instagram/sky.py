@@ -132,17 +132,30 @@ def card_layers(body, stem):
 
 
 # 12-23 günlük rapor (kullanıcı onayı): bu 6 zemin 9-22 Ara arası 25 reels'te %80 takıldı (diğerleri %13). Havuzdan çıktı.
-# Liste BACKGROUNDS'ta kalır: report.py eski reels'in zeminini EXCLUDED_FROM öncesi tam listeyle hesaplar.
-EXCLUDED = {"v570", "v572", "v51600", "bg06", "bg07", "bg09"}
-EXCLUDED_FROM = "2026-12-23 18:00"  # TSİ
+# 12-25 (kullanıcı onayı, günlük rapor önerisi): v51601 de çıktı (5 reels'te 2-3 takılma).
+# Liste BACKGROUNDS'ta kalır: report.py eski reels'in zeminini yayın saatine göre (o andaki havuzla) hesaplar.
+EXCLUDED = {**{n: "2026-12-23 18:00" for n in ("v570", "v572", "v51600", "bg06", "bg07", "bg09")},
+            "v51601": "2026-12-25 11:15"}  # ad -> TSİ çıkış anı
+EXCLUDED_FROM = min(EXCLUDED.values())
+# 12-25 (kullanıcı onayı, günlük rapor önerisi): 16:00 ve 18:00 reels'leri en çok takılan saatler (%35 / %25).
+# Bir haftalık deney: o saatlerde yalnız 4-22 Ara arası 24 sa+ hiç takılmamış zeminler (en az 4 reels). Kandil vb.
+# havuzlu öğeler etkilenmez. Ölçüm: 16 ve 18 takılma oranı deney öncesi/sonrası (changes.md).
+HOUR_BEST = {"doga-6", "doga-3", "v51033", "v2186", "v4374", "v51598", "v11060", "su-3", "bg03", "doga-2", "su-1",
+             "cami-1", "su-2", "v51592", "cami-8", "cami-5", "bg08", "doga-1"}
+HOUR_BEST_HOURS = {16, 18}
+HOUR_BEST_FROM, HOUR_BEST_TO = "2026-12-25 11:15", "2027-01-01 23:59"
 
 
 def pick(seed, pool=None, when=None):
-    """Zemin adı. when (TSİ 'YYYY-MM-DD HH:MM') EXCLUDED_FROM'dan önceyse eski (tam) havuz."""
+    """Zemin adı. when: TSİ 'YYYY-MM-DD HH:MM' (yok: şimdi). Havuz o andaki kurallarla (çıkarılanlar, saat deneyi)."""
     import zlib
+    from datetime import datetime, timedelta, timezone
+    if when is None:
+        when = datetime.now(timezone(timedelta(hours=3))).strftime("%Y-%m-%d %H:%M")
     names = [b for b in BACKGROUNDS if b.startswith(pool)] if pool else list(BACKGROUNDS)
-    if when is None or when >= EXCLUDED_FROM:
-        names = [b for b in names if b not in EXCLUDED] or names
+    names = [b for b in names if not (b in EXCLUDED and when >= EXCLUDED[b])] or names
+    if not pool and HOUR_BEST_FROM <= when <= HOUR_BEST_TO and int(when[11:13]) in HOUR_BEST_HOURS:
+        names = [b for b in names if b in HOUR_BEST] or names
     return names[zlib.crc32(seed.encode()) % len(names)]
 
 
