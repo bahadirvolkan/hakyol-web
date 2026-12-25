@@ -288,6 +288,8 @@ def page(body, story=False):
     elif "Namaz Vakti Uygulaması</div>" in body:  # 12-23 uygulama tanıtım reels/hikâye açılış-kapanış kartı
         small = "Kıble, Kur'an-ı Kerim, dualar, zikirmatik."
         big = "Linke dokunun, ücretsiz indirin." if "<!--hikaye-->" in body else "İndirme linki için yoruma İNDİR yazın."
+    elif "Ramazan Hediyesi</div>" in body:  # 12-25 Ramazan kampanyası ön duyurusu (kullanıcı metni)
+        small, big = "Katılım uygulamadan olacak;", "şimdiden indirin, ilk duyan siz olun."
     elif '"title">Kazanan Cuma' in body:  # 12-23 sonuç günü duyurusu
         small, big = "Katılan herkese teşekkür ederiz. Dualarınız kabul olsun.", "Duyuru için takipte kalın."
     elif '"title">Kazanan<' in body:  # 12-18 kampanya sonucu hikâyesi

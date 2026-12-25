@@ -1,4 +1,66 @@
 {
-  "2026-12-25": {"hour": 22, "video": "kazanan.mp4", "caption": "kazanan.txt", "story": true, "approved": true,
-                 "not": "Üç Aylar kampanyası kazanan duyurusu; kullanıcı 12-23 onayladı"}
+ "2026-12-25": {
+  "hour": 22,
+  "video": "kazanan.mp4",
+  "caption": "kazanan.txt",
+  "story": true,
+  "approved": true,
+  "not": "Üç Aylar kampanyası kazanan duyurusu; kullanıcı 12-23 onayladı"
+ },
+ "2026-12-27": {
+  "hour": 22,
+  "video": "hediye_1.mp4",
+  "caption": "hediye.txt",
+  "story": true,
+  "approved": true,
+  "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
+ },
+ "2026-12-28": {
+  "hour": 22,
+  "video": "hediye_2.mp4",
+  "caption": "hediye.txt",
+  "story": true,
+  "approved": true,
+  "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
+ },
+ "2026-12-29": {
+  "hour": 22,
+  "video": "hediye_3.mp4",
+  "caption": "hediye.txt",
+  "story": true,
+  "approved": true,
+  "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
+ },
+ "2026-12-30": {
+  "hour": 22,
+  "video": "hediye_1.mp4",
+  "caption": "hediye.txt",
+  "story": true,
+  "approved": true,
+  "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
+ },
+ "2026-12-31": {
+  "hour": 22,
+  "video": "hediye_2.mp4",
+  "caption": "hediye.txt",
+  "story": true,
+  "approved": true,
+  "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
+ },
+ "2027-01-01": {
+  "hour": 22,
+  "video": "hediye_3.mp4",
+  "caption": "hediye.txt",
+  "story": true,
+  "approved": true,
+  "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
+ },
+ "2027-01-02": {
+  "hour": 22,
+  "video": "hediye_1.mp4",
+  "caption": "hediye.txt",
+  "story": true,
+  "approved": true,
+  "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
+ }
 }

@@ -141,8 +141,11 @@ PROMO_MARK = "yoruma İNDİR yazın"
 def promo_kod(m):
     if m["id"] in PROMO:
         return PROMO[m["id"]]
+    day = m.get("timestamp", "")[5:10].replace("-", "")
+    if "hediyeli kampanya" in (m.get("caption") or ""):  # 12-25 Ramazan kampanyası ön duyurusu
+        return "ig_hediye_" + day
     if PROMO_MARK in (m.get("caption") or ""):
-        return "ig_tanitim_" + m.get("timestamp", "")[5:10].replace("-", "")
+        return "ig_tanitim_" + day
     return "ig_dm"
 
 
