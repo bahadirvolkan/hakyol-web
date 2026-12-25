@@ -76,6 +76,8 @@ def bg_cat(name):
 
 def classify(caption, by_key, when=None):
     cap = caption or ""
+    if "hediyeli kampanya" in cap:  # 12-25 Ramazan kampanyası ön duyurusu (22:00)
+        return "hediye", "", ""
     if "yoruma İNDİR yazın" in cap:
         return "tanitim", "", ""
     if "Cumanız" in cap or "Hayırlı Cumalar" in cap:
