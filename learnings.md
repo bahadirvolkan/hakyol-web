@@ -1,21 +1,29 @@
-# Hakyol IG learnings (en son: 2026-12-24)
+# Hakyol IG learnings (en son: 2026-12-25)
 
 ## Doğrulanan
-- Takılma zemine bağlı, bimodal: reels ya ~1800+ ya <400 izlenme alıyor. 6 zemin (v570, v572, v51600, bg06, bg07, bg09) 9-22 Ara arası 25 reels, %80 takılma, medyan 104. Diğer zeminler 230 reels, %13 takılma, medyan 1800. Tüm zamanlarda bu 6: bg07 7/10, v572 4/7, bg06 4/7, v51600 5/11, v570 4/11, bg09 3/9 takılan (örneklem zemin başına küçük; toplu sonuç güçlü).
-- Takılanda izleme süresi farkı yok (medyan 5.1 sn vs 4.8 sn): sorun içerik/izleme değil dağıtım (öneri düzeyi: zemin görseli/video kodu şüpheli, kanıtlanmadı).
-
-- (24 Ara güncelleme) Zemin etkisi KISMEN doğru: kötü zeminler (v570, v572, v51600, v51601, bg06, bg07; tüm zamanlar 24 sa+ takılan: 4/11, 4/7, 5/11, 4/8, 4/7, 7/10) çıkarılınca 7 günde takılma %18.1 -> %10.8 (n=116 -> 102), önceki 7 gün %20.2 -> %10.0. Yani ~%10 taban takılma zeminden bağımsız.
+- Takılma bimodal: reels ya ~1800+ ya <400 izlenme alıyor. 6 zemin (v570, v572, v51600, bg06, bg07, bg09) 9-22 Ara 25 reels, %80 takılma, medyan 104; diğerleri %13 takılma, medyan 1800.
+- Takılanda izleme süresi farkı yok (medyan 5.1 vs 4.8 sn): sorun içerik değil dağıtım.
+- Zeminden bağımsız ~%10-15 taban takılma var (zemin çıkarma 7 günlük takılmayı %18 -> %11 gösterdi, 24 Ara raporu).
 
 ## Test ediliyor
-- Zemin tek başına belirleyici değil: aynı zemin hem iyi hem takılabiliyor. v529 6 iyi (1521-2330) sonra 23 Ara 50; v50566 12-22'de 3799 sonra 12-23'te 40; bg10 2690 ve 126; bg09 3365 ve 115. Reel başına dağıtım kararı (zemin dışı etken) olabilir; n küçük, belirsiz.
-- Saat 16 ve 18 takılma oranı yüksek (14 günde 7/14, 5/13); kötü zeminler çıkarılınca da 16:00'da 4/10, 18:00'de 5/13. n küçük, belirsiz.
-- 07:00 sabah (önceki reels'ten 349 dk sonra) doga-8: 189 izlenme, tek örnek.
-
-- Tanıtım reels'i (tur=tanitim) 23 Ara 20:24: 542 izlenme, 1.9 sn izleme (tek etiketli örnek; ortalamanın ~1/3'ü). 'diger' türü 13:38 (uygulama duyurusu) 739. Tekrar etkisi için n yetersiz.
+- 23 Ara 18:42 zemin çıkarımı: sonrasında çıkarılan 6 zeminin hiçbiri kullanılmadı (etiket hatası yok). Sonrası 24 reels (tanıtım hariç), medyan 1716, 3 düşük (v529 63, v18162 253, v51601 83; v19501 48 henüz 7 sa) -> hâlâ ~%12 taban; olgunlaşmamış, n küçük.
+- v51601 tüm zamanlar 5/9 takılan, ama çıkarılmadı: ikinci kez 83 (24 Ara). Aday, n=9 sınırda.
+- Aynı zemin hem iyi hem takılıyor (v529, v50566, bg10 2/11, v18162 3/12, v19501 2/9): zemin dışı dağıtım etkeni olabilir, belirsiz.
+- Saat 16 (46%), 18, 12 (%31) 14 günde yüksek takılma; 22:00 0/13 ve 20:00 medyan 2028. n≈13/saat, belirsiz.
+- Tanıtım reels'i: 23 Ara uzun (29 sn) 795 izlenme/1.9 sn; 24 Ara kısa (~9 sn, sürüm 1) 1050 izlenme/1.7 sn, 7 kayıt. Kısalma izlenmeyi artırdı gibi ama izleme süresi aynı; n=2, hüküm yok. Link dokunuşu hâlâ 0.
+- Single meal yazısı büyütme (24 Ara 15:15): önce 66 reels medyan 1877, ort. izleme 4.68 sn, 13 takılan; sonra yalnız 8 reels (medyan 1770, 4.14 sn). Erken, n<10.
 
 ## Çürütülen
-- Reels arası dakika etkisi: 60-89 dk (n=240) %20 takılma, 90+ (n=15) %13; fark yok.
-- Tür farkı: tekrar medyan 1946 / %19 takılma, single 1724 / %21; belirgin fark yok.
+- Reels arası dakika etkisi: 60-89 dk %20 takılma, 90+ %13; fark yok.
+- Tür farkı: tekrar medyan 1991 / %20, single 1769 / %19, cuma 1616 / %17; belirgin fark yok.
+
+## 2026-12-25
+- Dün (24 Ara) 19 reels, toplam izlenme 30961 (olgunlaşmamış, 7-31 sa), medyan 1705; hesap erişimi 13637 (21 Ara'dan beri en düşük, 22 Ara 18275).
+- Son 7 gün medyan 1815 (n=117, 24 sa+) vs önceki 7 gün 1791 (n=129); takılma %19.7 vs %17.8. Düz.
+- Takipçi 750 (+10); profil ziyareti 32, link dokunuşu 0 (dört gündür 0).
+- Dünkü reels'lerden 24 sa+ takılan yok (en yaşlısı 31 sa); 3 düşük: v18162 253 (20 sa), v51601 83, v19501 48 (7 sa, erken).
+- Son 3 günde 11 takılan; 6'sı eski kötü zemin/bg10 (v570 x2, bg07, v51600, v572 ve bg10), hepsi 23 Ara 18:42 öncesi yayın.
+- Tanıtım 24 Ara: 1050 izlenme, 1.7 sn, 7 kayıt (en yüksek tanıtım); 23 Ara 795.
 
 ## 2026-12-24
 - Dün (23 Ara) 20 reels, toplam izlenme 28617 (önceki gün 38744), medyan 1586 (~30 sa, olgunlaşmadı); 24 sa+ takılan 4 (v50566, v572, v51600, v529). Hesap erişimi 13925 (önceki gün 18275).
