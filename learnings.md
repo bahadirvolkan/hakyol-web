@@ -1,4 +1,4 @@
-# Hakyol IG learnings (en son: 2026-12-25)
+# Hakyol IG learnings (en son: 2026-12-26)
 
 ## Doğrulanan
 - Takılma bimodal: reels ya ~1800+ ya <400 izlenme alıyor. 6 zemin (v570, v572, v51600, bg06, bg07, bg09) 9-22 Ara 25 reels, %80 takılma, medyan 104; diğerleri %13 takılma, medyan 1800.
@@ -13,9 +13,21 @@
 - Tanıtım reels'i: 23 Ara uzun (29 sn) 795 izlenme/1.9 sn; 24 Ara kısa (~9 sn, sürüm 1) 1050 izlenme/1.7 sn, 7 kayıt. Kısalma izlenmeyi artırdı gibi ama izleme süresi aynı; n=2, hüküm yok. Link dokunuşu hâlâ 0.
 - Single meal yazısı büyütme (24 Ara 15:15): önce 66 reels medyan 1877, ort. izleme 4.68 sn, 13 takılan; sonra yalnız 8 reels (medyan 1770, 4.14 sn). Erken, n<10.
 
+- ACIL (26 Ara): 25 Ara 13:33 sonrası bulk zinciri yayın yapmadı (25 Ara toplam 9 reels; 13-19, 21, 23 saatleri ve 26 Ara 00:00+ boş); hesap erişimi 6847. a80bd2f/cb841f0 sonrası başladı, neden doğrulanmadı. Saat deneyi (16/18 yalnız iyi zemin) bu yüzden veri üretmedi.
+- Tanıtım sürüm 2 (ayetli açılış, 25 Ara): 1358 izlenme, 4.1 sn (önceki 1.7-1.9 sn), 87 beğeni, link 0, yorum 0. Olumlu ama n=1.
+- Single büyük meal yazısı: sonra n=8, medyan 2110, 4.49 sn (önce n=99, 1810, 5.02 sn), 1 takılan; n<10 hüküm yok.
+- Çıkarılan 6 zemin 23 Ara 18:42 sonrası kullanılmadı; v51601 24 Ara 11:05'te son kez çıktı (çıkarılmadan önce).
+
 ## Çürütülen
 - Reels arası dakika etkisi: 60-89 dk %20 takılma, 90+ %13; fark yok.
 - Tür farkı: tekrar medyan 1991 / %20, single 1769 / %19, cuma 1616 / %17; belirgin fark yok.
+
+## 2026-12-26
+- Dün 9 reels (normal ~19), toplam 17422 izlenme (olgunlaşmamış), medyan 2058; hesap erişimi 6847 (önceki gün 16813).
+- Bulk zinciri 25 Ara 13:33'ten beri yok; 22:00 duyuru tek. Kullanıcıya push gönderildi.
+- 24 sa+ takılan dün yayınlananlarda yok; son 3 günde 11 takılan, hepsi 22-24 Ara, tek tek zemin.
+- Son 7 gün medyan 1813 (n=134) vs 1791 (n=129): düz. Takipçi 755 (+5), link dokunuşu 0.
+- Tanıtım 25 Ara 1358 / 4.1 sn / 87 beğeni.
 
 ## 2026-12-25
 - Dün (24 Ara) 19 reels, toplam izlenme 30961 (olgunlaşmamış, 7-31 sa), medyan 1705; hesap erişimi 13637 (21 Ara'dan beri en düşük, 22 Ara 18275).
