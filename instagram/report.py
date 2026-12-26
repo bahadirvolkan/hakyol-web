@@ -122,6 +122,20 @@ def table(rows, field, min_n=3):
     return [f"| {field} | adet | medyan izlenme | takılan |", "|---|---|---|---|", *lines]
 
 
+def queue_line(queue, yday_count):
+    """12-26: kuyruk 12-25 13:33'te sessizce tükendi, ~1 gün reels çıkmadı. Kalan normal akış öğesi ve dünkü sayı
+    her raporun başında; eşik altıysa UYARI (bulut rutini e-postada en üste taşır)."""
+    try:
+        keys = bulk.sent_ids() | bulk.published()[0]
+    except Exception as e:  # noqa: BLE001
+        return f"KUYRUK: okunamadı ({e})"
+    fresh = [q for q in queue if q["kind"] != "pack" and bulk.key(q["caption"]) not in keys
+             and q.get("slot") not in ("sabah", "test", "gonder", "kandil", "tekrar")]
+    days = len(fresh) / 19
+    warn = "UYARI: " if days < 4 or yday_count < 15 else ""
+    return f"{warn}KUYRUK: normal akışta {len(fresh)} taze öğe kaldı (~{days:.1f} gün); dün {yday_count} reels."
+
+
 def main():
     queue = json.loads((HERE / "queue.json").read_text())
     by_key = {bulk.key(i["caption"]): i for i in queue}
@@ -160,6 +174,7 @@ def main():
           f"link {acct[0].get('website_clicks', '?')}, yeni takip {acct[0].get('takip', '?')}, bırakan {acct[0].get('birakan', '?')} "
           f"(önceki gün erişim {acct[1].get('reach', '?')}, takip {acct[1].get('takip', '?')}).", "",
           f"Reels medyan izlenme (24 sa+): son 7 gün {med(w1)} (n={len(w1)}), önceki 7 gün {med(w0)} (n={len(w0)}).", "",
+          queue_line(queue, len(yrows)), "",
           f"## Dün yayınlanan {len(yrows)} reels (izlenme henüz olgunlaşmadı, ~{max([r['yas_saat'] for r in yrows] or [0])} sa)", "",
           "| saat | tür | zemin | izlenme | erişim | izleme sn | paylaşım | önceki reels dk | ilk satır |", "|---|---|---|---|---|---|---|---|---|"]
     md += [f"| {r['zaman'][11:]} | {r['tur']} | {r['zemin']} | {r['views']} | {r['reach']} | {r['izleme_ms'] / 1000:.1f} | "
