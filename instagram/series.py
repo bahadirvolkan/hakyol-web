@@ -201,6 +201,37 @@ def tekrar_items():
     return out
 
 
+# 12-26: kuyruk 12-25 13:33'te tükendi (tüm ayet/dua/sabah/tekrar paylaşılmıştı, zincir "sıra bitti" ile boş döndü).
+# Geçici dolum: tek kez paylaşılmış, >=1.500 izlenmiş, son paylaşımı 12-19 ve öncesi ayetler (ig-report media.csv,
+# izlenmeye göre sıralı). Normal akışa (slot yok) karışık girer; ilk paragraf "<Sure> Suresi N. ayet." olduğundan
+# bulk.key ilk paylaşımla çakışmaz.
+TEKRAR2 = [
+    "64:16", "2:267", "3:14", "2:212", "35:2", "4:17", "20:131", "67:21", "39:53", "10:9",
+    "16:14", "49:11", "31:33", "42:43", "16:96", "7:10", "62:1", "48:4", "6:59", "49:10",
+    "2:110", "64:4", "41:35", "33:43", "3:27", "12:87", "16:114", "2:215", "11:115", "25:75",
+    "3:200", "35:29", "10:24", "40:39", "9:121", "29:9", "2:112", "94:5", "3:2", "3:146",
+    "7:56", "4:110", "9:51", "64:1", "76:12", "57:4", "7:128", "3:133", "40:55", "2:262",
+    "67:23", "20:130", "103:3", "26:62", "35:3", "8:46", "3:191", "3:76", "27:40", "20:8",
+    "31:4", "30:50", "6:102", "40:60", "27:62", "50:37", "5:9", "9:72", "76:3", "40:65",
+    "22:50", "30:7", "30:60", "9:100", "85:11", "3:136", "46:13", "25:70", "18:7", "14:12",
+    "22:32", "24:56", "22:54", "29:64", "3:135", "50:39", "39:10", "22:63", "16:30", "52:49",
+    "19:96", "17:19", "16:128", "2:37", "66:8", "64:18", "3:139", "6:54", "65:7", "11:90",
+    "4:26", "48:28", "2:172", "25:31", "20:14", "14:7", "76:26", "41:8", "3:8",
+]
+
+
+def tekrar2_items():
+    out = []
+    for k in TEKRAR2:
+        dua = k in DUAS
+        body, c = R.ayet(k, "Kur'an'daki Dualar" if dua else "Kur'an-ı Kerim")
+        text = f"{ref(k)}.\n\n{c}" + (f"\n\n{AMIN}" if dua else "")
+        tags = "#dua #kurandakidualar #rabbena #amin #ayet #kuran #islam #müslüman #hakyol" if dua else R.TAGS["ayet"]
+        out.append({"kind": "single", "cards": [body], "caption": cap(text, tags)})
+    random.Random(1226).shuffle(out)
+    return out
+
+
 # Kırk Hadis: Peygamberimizin sözü kısa ve tek başına anlaşılır olanlar. Kısas/had içerenler ve
 # uzun soru-cevaplı rivayetler (2, 4, 8, 14, 16, 17, 21, 22, 24, 25, 28, 29, 31) dışarıda.
 # En uzun tırnak her zaman Peygamberimizin sözü değil: 40'ta en uzunu İbn Ömer'in sözü, 7'de cevabın
@@ -368,6 +399,7 @@ def main():
         i += 1
         if i % 4 == 0 and hadis:
             queue.append(hadis.pop(0))
+    queue = tekrar2_items() + queue  # 12-26: önce ikinci tur (ilk tur tamamen paylaşıldı)
     queue += sabah
     test_a, test_b = test_items()
     queue += test_a + test_b + gonder_items() + kandil_items() + tekrar_items() + son_gun()  # 11-30: A kullanılmıyor; B harf harf pasaj, gonder: bulk.PLAN
