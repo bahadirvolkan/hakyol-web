@@ -122,6 +122,22 @@ def table(rows, field, min_n=3):
     return [f"| {field} | adet | medyan izlenme | takılan |", "|---|---|---|---|", *lines]
 
 
+def reach_line(reach):
+    """12-26: 12-25 erişim 16.8k -> 6.8k (kuyruk kesintisi) raporda vardı ama uyarı değildi. Dünkü erişim, ig-report
+    daily.csv'deki önceki 7 günün medyanının %70'inin altındaysa UYARI."""
+    try:
+        git("fetch", "-q", "origin", "ig-report")
+        old = git("show", "FETCH_HEAD:daily.csv").splitlines()[1:]
+        prev = [int(r.split(",")[1]) for r in old if r.split(",")[1].isdigit()][-7:]
+    except Exception:  # noqa: BLE001
+        prev = []
+    if not isinstance(reach, int) or not prev:
+        return f"ERİŞİM: dün {reach}"
+    base = med(prev)
+    warn = "UYARI: " if reach < 0.7 * base else ""
+    return f"{warn}ERİŞİM: dün {reach}, önceki 7 gün medyanı {base} (%{round(100 * reach / base)})."
+
+
 def queue_line(queue, yday_count):
     """12-26: kuyruk 12-25 13:33'te sessizce tükendi, ~1 gün reels çıkmadı. Kalan normal akış öğesi ve dünkü sayı
     her raporun başında; eşik altıysa UYARI (bulut rutini e-postada en üste taşır)."""
@@ -175,6 +191,7 @@ def main():
           f"(önceki gün erişim {acct[1].get('reach', '?')}, takip {acct[1].get('takip', '?')}).", "",
           f"Reels medyan izlenme (24 sa+): son 7 gün {med(w1)} (n={len(w1)}), önceki 7 gün {med(w0)} (n={len(w0)}).", "",
           queue_line(queue, len(yrows)), "",
+          reach_line(acct[0].get("reach")), "",
           f"## Dün yayınlanan {len(yrows)} reels (izlenme henüz olgunlaşmadı, ~{max([r['yas_saat'] for r in yrows] or [0])} sa)", "",
           "| saat | tür | zemin | izlenme | erişim | izleme sn | paylaşım | önceki reels dk | ilk satır |", "|---|---|---|---|---|---|---|---|---|"]
     md += [f"| {r['zaman'][11:]} | {r['tur']} | {r['zemin']} | {r['views']} | {r['reach']} | {r['izleme_ms'] / 1000:.1f} | "
