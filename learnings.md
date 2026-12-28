@@ -1,23 +1,31 @@
-# Hakyol IG learnings (en son: 2026-12-27)
+# Hakyol IG learnings (en son: 2026-12-28)
 
 ## Doğrulanan
-- Takılma bimodal: reels ya ~1800+ ya <400 izlenme alıyor; takılanda izleme süresi farkı yok (5.1 vs 4.8 sn) -> sorun içerik değil dağıtım.
-- Zeminden bağımsız ~%15-18 taban takılma var (7 gün: %18.6, önceki %16.9).
-- Reels arası dakika, tür (tekrar/single/cuma) takılmayı belirgin değiştirmiyor (aşağıda Çürütülen).
+- Takılma bimodal: reels ya ~1800+ ya <400 izlenme; takılanda izleme süresi farkı yok (24 Ara sonrası takılanlar 3-9 sn, normal 4-5 sn) -> sorun içerik değil dağıtım.
+- Zeminden bağımsız ~%15-18 taban takılma (7 gün: %17, önceki %18; n=95/129).
+- Reels arası dakika (60-89 dk %17, 90+ %20, n=15) ve tür (tekrar %24, single %16, cuma %8 n=12) takılmayı anlamlı değiştirmiyor.
+- Single büyük meal yazısı (24 Ara 15:15): sonra n=22 medyan 1920, 4.5 sn, %14 takılan; önce 1749, 4.7 sn, %19 -> zarar yok, kazanç da belirgin değil.
 
 ## Test ediliyor
-- 6 zemin çıkarımı (23 Ara 18:42): sonrası yalnız 24 reels, 4 takılan (%17, taban ile aynı); çıkarılmış zemin kullanılmadı. Ancak 9-23 Ara arası bu 6 zemin %26 (9/34) takıldı, diğerleri %20: "kötü zemin" etkisi şimdilik zayıf/belirsiz.
-- Cami-* zeminleri: 14 günde %25 takılma (12/46 9 Ara'dan beri); 23 Ara sonrası 3/6. Zayıf adaylar (n küçük): cami-4 5/12, cami-2 2/3, cami-6 2/4, cami-5 2/5, su-2 3/5, v2208 2/3, bg02 2/5, v51665 2/6. Hüküm yok.
-- Saat 16 (%42) ve 12 (%31) yüksek takılma, 22:00 0/13; n≈12/saat. Saat deneyi (16/18 yalnız iyi zemin, 25 Ara 11:15->1 Oca) kesinti yüzünden yalnız 1+1 reels üretti (su-3 1369, v2186 1365 iyi).
-- Tanıtım: 23 Ara uzun 807/1.9 sn; 24 Ara kısa 1115/1.8 sn; 25 Ara sürüm 2 ayetli açılış 1415/4.2 sn/96 beğeni; 26 Ara aynı video 46/7.5 sn. Ayetli açılış izleme süresini artırdı gibi; aynı videonun ertesi gün tekrarı çöktü (n=1). Link dokunuşu ve yorum 0.
-- Single büyük meal yazısı (24 Ara 15:15): sonra n=22 medyan 1780, 4.15 sn, 1 takılan; önce n=186 medyan 1749, 4.68 sn, %19 takılan. İzleme süresi biraz düşük, izlenme düz; belirsiz.
-- Geçici dolum (109 ayet ikinci kez): ilk_satır biçimi değiştiği için ilk paylaşımla eşleştirilemedi; ölçüm için tur/etiket gerekir.
-- Ramazan ön duyurusu (tur=hediye) 27 Ara 22:00'de başlıyor; ilk veri yarın.
+- 6 zemin çıkarımı (23 Ara 18:42): çıkarılan zemin sonrası kullanılmadı; sonrası takılma taban düzeyinde. "Kötü zemin" etkisi zayıf (eski %26, n=34).
+- Cami-* zeminleri: 23 Ara 18:42 sonrası 3/8 takıldı (%38) vs diğer zeminler 3/36 (%8). Dün cami-2 08:03-10:04 arası 87 ve 76 (24 sa dolmadı). cami-2 24 sa+ 2/4. Tutarlı zayıf sinyal; n küçük, hüküm yok.
+- Diğer zayıf adaylar (n<=6): su-2 4/6 takılan (medyan 231), v51592 2/5, bg02 2/5, v51665 2/6, cami-4/5 2/5. Hüküm yok.
+- Saat 16/18 deneyi (25 Ara 11:15->1 Oca): kesinti nedeniyle 16:xx n=1, 18:xx n=1 (ikisi de iyi); hüküm yok. Önceki: 16:xx 7/21 (%33), 18:xx 5/21 (%24).
+- Dün 08:03, 09:03, 10:04 üç ardışık reels <100 (v51590, cami-2 x2); saat/dağıtım kümesi olabilir, n=1 gün.
+- Tanıtım: sürüm 2 ayetli açılış (Bakara 149) 25 Ara 1420 izl/4.2 sn/96 beğeni; aynı video 26 Ara 74/6.8 sn; sürüm 3 (İsrâ 78) 27 Ara 46/3.6 sn. Ayetli açılış ilk gün iyi, sonrası çöküş (n=3). Link dokunuşu: 24 Ara 3, 27 Ara 2, diğer günler 0; kaynağı belirsiz.
+- Ramazan ön duyurusu (hediye) 27 Ara 22:00: 59 izl, 5.9 sn, 3 beğeni (n=1, 8 sa). Kurulum verisi raporda yok.
+- Geçici dolum (109 ayet 2. kez): ilk_satır biçimi eşleşmeyi engelliyor; tur/etiket gerekir. 27 Ara 18 reels medyan 1889 (16 normal).
 
 ## Çürütülen
-- Reels arası dakika etkisi: 60-89 dk %18 takılma, 90+ %13 (n=15); fark yok.
-- Tür farkı: tekrar medyan 2007 / %23, single 1817 / %17, cuma 1641 / %8 (n=12); anlamlı fark yok.
-- "6 zemin %80 takılma" bulgusu güncel veride tutmuyor (%26, n=34).
+- Reels arası dakika etkisi, tür farkı: yukarıda (fark yok).
+- "6 zemin %80 takılma" bulgusu yeniden üretilemedi.
+
+## 2026-12-28
+- Dün (27 Ara) 18 reels, 26392 izlenme (~30 sa, olgunlaşmadı); 16 normal reels medyan 1889, 3 düşük (olgunlaşmadı). Hesap erişimi 14388 (önceki 14720, 7 gün medyanı 17003, %85).
+- Son 7 gün medyan 1929 (n=95, tanıtım/hediye hariç, 24 sa+) vs 1820 (n=129); takılma %17 vs %18. Düz/hafif iyi.
+- Takipçi 771 (+8 / 1 gün); profil 32; link dokunuşu 2.
+- Son 3 günde takılan 6: cami-2, v51665, cami-1, su-2, v25542, tanıtım.
+- Tanıtım 27 Ara 46 izl/3.6 sn; 26 Ara 74.
 
 ## 2026-12-27
 - Dün (26 Ara) 13 reels (zincir ~11:09'da yeniden başladı), toplam 18893 izlenme (~19 sa, olgunlaşmadı), medyan 1468; hesap erişimi 13444 (önceki gün 6960).
