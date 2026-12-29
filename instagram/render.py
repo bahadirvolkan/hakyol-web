@@ -116,7 +116,7 @@ def cached(name, url):
 
 
 # 12-29 kullanıcı: meal güncel Diyanet mealiyle birebir aynı olsun, kaynak gösterilebilsin. Türkçe metin artık
-# Diyanet İşleri Başkanlığı Kur'an-ı Kerim Meali (yeni; data/diyanet_meal.json, diyanet_meal.py). Arapça yine Quran.com.
+# Diyanet İşleri Başkanlığı meali, kuran.diyanet.gov.tr'de görünen haliyle (data/diyanet_meal.json, diyanet_meal.py). Arapça yine Quran.com.
 # Eski metin (Quran.com 77 = 1990'a kadarki eski Diyanet meali + "tanrı"->"ilah") yalnız eski=True ile: daha önce
 # paylaşılanların içerik anahtarı (bulk.key) onunla üretildi, yeniden paylaşım denetimi için gerekir.
 DIYANET = HERE / "data" / "diyanet_meal.json"
@@ -149,7 +149,7 @@ def verses(key, eski=False):
 def tirnak(meal):
     """Meal tırnak içinde; metin kendi tırnağını içeriyorsa (Tâhâ 14 “Şüphe yok ki...”, Mülk 23 De ki: “...”) iç içe
     tırnak olmasın, metin olduğu gibi kalır."""
-    if "\u201c" in meal:  # metnin kendi tırnağı var (De ki: “...”): Diyanet noktalaması bozulmasın, dış tırnak yok
+    if "\u201c" in meal or '"' in meal:  # metnin kendi tırnağı var (De ki: "..."): Diyanet noktalaması bozulmasın, dış tırnak yok
         return meal
     return f"\u201c{meal}\u201d"
 
