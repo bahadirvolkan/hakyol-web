@@ -54,7 +54,7 @@ def build(source, start, crop_x, key, mp4, kicker="Hayırlı Cumalar"):
     stem = mp4.stem
     layers = [R.CACHE / f"{stem}-{i}.png" for i in range(3)]
     layer(f'<div class="frame"></div><div class="box top"><div class="kicker">Hakyol</div><div class="title">{html.escape(kicker)}</div></div>', layers[0])
-    layer(f'<div class="shade"></div><div class="box mid"><div class="meal">“{html.escape(meal)}”</div></div>', layers[1])
+    layer(f'<div class="shade"></div><div class="box mid"><div class="meal">{html.escape(R.tirnak(meal))}</div></div>', layers[1])
     layer(f'<div class="box bot"><div class="ref">{html.escape(ref)}</div>'
           f'<div class="follow"><div>Günlük ayetler için takip edin.</div></div></div>', layers[2])
 
@@ -79,7 +79,7 @@ def build(source, start, crop_x, key, mp4, kicker="Hayırlı Cumalar"):
     subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
                     "-t", str(SECS), "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
                     "-movflags", "+faststart", str(mp4)], check=True)
-    cap = f"“{meal}”\n({ref}, Diyanet İşleri meali)"
+    cap = f"{R.tirnak(meal)}\n({ref}, {R.MEAL_SOURCE})"
     prefix = f"{kicker}." if kicker else ""
     mp4.with_suffix(".txt").write_text(
         f"{prefix}\n\n{cap}\n\n{R.follow_caption(cap)}\n\n{R.CTA}\n\n{R.TAGS['cuma' if 'Cuma' in kicker else 'ayet']}\n")
@@ -253,7 +253,7 @@ def flow_html(title, ref, meal, send, part, kicker="Hakyol"):
                 f'<div class="box mid"><div class="hook">{html.escape(hook)}</div></div>')
     hide = ".meal{visibility:hidden}" if part == "base" else ".shade,.top,.bot{visibility:hidden}"
     return (f'<!doctype html><meta charset="utf-8"><style>{R.CSS}{FLOW_CSS}{hide}</style>{head}'
-            f'<div class="box mid"><div class="meal">“{html.escape(meal)}”</div></div>{foot}{FLOW_JS}')
+            f'<div class="box mid"><div class="meal">{html.escape(R.tirnak(meal))}</div></div>{foot}{FLOW_JS}')
 
 
 def flow_layers(title, ref, meal, send, stem, kicker="Hakyol"):

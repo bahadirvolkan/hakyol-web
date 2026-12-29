@@ -112,7 +112,7 @@ def choose(queue, keys, today, hour, day=None):
     left = [q for q in kandil if q["caption"].strip() not in done]
     if left and len(kandil) - len(left) < sum(hour >= h for h in KANDIL_HOURS_BY_DAY.get(day, KANDIL_HOURS)):
         return left[0]
-    fresh = [q for q in queue if q["kind"] != "pack" and key(q["caption"]) not in keys]
+    fresh = [q for q in queue if q["kind"] != "pack" and key(q["caption"]) not in keys and q.get("eski") not in keys]
     if 5 <= hour < 11:  # gece yarısından sonraki son tur sabah sayılmasın (11-20: 01:52 "Hayırlı sabahlar")
         if not any(c.startswith("Kur'an'daki dualar") for c in today):
             dua = next((q for q in fresh if q.get("slot") == "dua"), None)

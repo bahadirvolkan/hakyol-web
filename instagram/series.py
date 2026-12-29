@@ -141,7 +141,7 @@ def test_items():
             print(f"ELENDİ test {k}: uzun ({len(m.split())} kelime)")
             continue
         send = "Bu ayeti en sevdiklerine gönder." if "-" not in k else "Bu ayetleri en sevdiklerine gönder."
-        c = f"“{m}”\n({ref(k)}, Diyanet İşleri meali)"
+        c = f"{R.tirnak(m)}\n({ref(k)}, {R.MEAL_SOURCE})"
         b.append({"kind": "flow", "slot": "test", "test": "B", "title": title, "ref": ref(k), "meal": m, "send": send,
                   "caption": cap(f"{title} ({ref(k).split(' Suresi ')[-1] if 'Suresi' in title else ref(k)}).\n\n{c}\n\n{send}" if again else f"{title}.\n\n{c}\n\n{send}", R.TAGS["ayet"])})
     return a, b
@@ -159,7 +159,7 @@ def gonder_items():
             print(f"ELENDİ gönder {k}: uzun")
             continue
         send = f"Bu duayı {who} gönder"
-        c = f"“{m}”\n({ref(k)}, Diyanet İşleri meali)"
+        c = f"{R.tirnak(m)}\n({ref(k)}, {R.MEAL_SOURCE})"
         out.append({"kind": "flow", "slot": "gonder", "title": send, "kicker": "Kur'an'dan bir dua", "ref": ref(k), "meal": m,
                     "send": AMIN, "caption": cap(f"{send} ({ref(k)}).\n\n{c}\n\n{AMIN}",
                                                  "#dua #kurandakidualar #rabbena #amin #ayet #kuran #islam #müslüman #hakyol")})
@@ -219,6 +219,18 @@ TEKRAR2 = [
     "4:26", "48:28", "2:172", "25:31", "20:14", "14:7", "76:26", "41:8", "3:8",
 ]
 
+
+# 12-29 kullanıcı (Meryem 96 yorumu): "Güncel Diyanet mealleriyle birebir aynı olsun ... Bu kartı da düzelt."
+# Eski mealle paylaşılmış kart güncel Diyanet mealiyle bir kez daha; eski anahtar denetimi bunlarda atlanır.
+DUZELT = ["19:96"]
+
+
+def duzelt_items():
+    out = []
+    for k in DUZELT:
+        body, c = R.ayet(k, "Kur'an-ı Kerim")
+        out.append({"kind": "single", "cards": [body], "caption": cap(c, R.TAGS["ayet"]), "duzelt": True})
+    return out
 
 def tekrar2_items():
     out = []
@@ -400,11 +412,22 @@ def main():
         if i % 4 == 0 and hadis:
             queue.append(hadis.pop(0))
     queue = tekrar2_items() + queue  # 12-26: önce ikinci tur (ilk tur tamamen paylaşıldı)
+    queue = duzelt_items() + queue  # 12-29: eski mealle paylaşılıp düzeltilen kartlar en önde
     queue += sabah
     test_a, test_b = test_items()
     queue += test_a + test_b + gonder_items() + kandil_items() + tekrar_items() + son_gun()  # 11-30: A kullanılmıyor; B harf harf pasaj, gonder: bulk.PLAN
     for n, q in enumerate(queue):
         q["id"] = f"q{n:03d}"
+    # 12-29: meal güncel Diyanet mealine geçti; açıklamaların ilk paragrafı değişti. Daha önce eski metinle paylaşılan
+    # ayet yeniden "taze" sayılmasın diye eski metinli açıklamanın anahtarı da tutulur (bulk.choose ikisine bakar).
+    import bulk
+    for q in queue:
+        if q.get("duzelt"):
+            continue
+        for new, old in R.ESKI.items():
+            if new in q["caption"]:
+                q["eski"] = bulk.key(q["caption"].replace(new, old, 1))
+                break
     (HERE / "queue.json").write_text(json.dumps(queue, ensure_ascii=False, indent=0))
     kinds = lambda f: sum(1 for q in queue if f(q))
     print(f"{len(queue)} reels: {kinds(lambda q: q.get('slot') == 'dua')} dua, {kinds(lambda q: q.get('slot') == 'sabah')} sabah, "

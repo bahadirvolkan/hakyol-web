@@ -89,7 +89,7 @@ def make(n, short=True):
     meal, ref = ayet(n)
     if short:  # açılış: Besmele + ayet; ~24 harf/sn okuma + 1 sn
         op = round(min(6.5, max(SHORT_OPEN, len(meal) / 24 + 1.0)), 1)
-        opening = (f'{BESMELE}{KICKER}<div class="meal" style="margin-top:40px">“{html.escape(meal)}”</div>'
+        opening = (f'{BESMELE}{KICKER}<div class="meal" style="margin-top:40px">{html.escape(R.tirnak(meal))}</div>'
                    f'<div class="ref">{html.escape(ref)}</div>')
     else:
         opening = BESMELE + body
@@ -112,7 +112,7 @@ def make(n, short=True):
                     f"[3:a]atrim=0:{total:.2f},afade=t=in:d=1,afade=t=out:st={total - 2.2:.2f}:d=2.2,volume=0.8[au]",
                     "-map", "[v]", "-map", "[au]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac",
                     "-b:a", "128k", "-movflags", "+faststart", "-shortest", str(out)], check=True)
-    verse = f"“{meal}”\n({ref}, Diyanet İşleri meali)\n\n" if short else ""
+    verse = f"{R.tirnak(meal)}\n({ref}, {R.MEAL_SOURCE})\n\n" if short else ""
     (HERE / f"tanitim_{n}.txt").write_text(f"{verse}{lead}\n\n{CAPTION_REST}\n")
     print(out.name, bg_name, track.stem, title)
 

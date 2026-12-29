@@ -78,7 +78,7 @@ CARD_FOLLOW = [
 CAPTION_FOLLOW = [
     "Her gün bir ayet, bir hadis. Takip edin ki akışınızda hayırlı bir hatırlatma olsun. Allah razı olsun.",
     "Bu hatırlatmayı sevdiklerinize gönderin. \u201cHayra vesile olan, onu yapan gibidir.\u201d (Hadis-i Şerif)",
-    "\u201cDikkat edin, kalpler ancak Allah'ı anmakla huzura kavuşur.\u201d (Ra'd Suresi 28. ayet) Günlük ayetler için @hakyol.app'i takip edin.",
+    "\u201cBiliniz ki, kalpler ancak Allah\u2019ı anmakla huzur bulur.\u201d (Ra'd Suresi 28. ayet, Diyanet İşleri Başkanlığı meali) Günlük ayetler için @hakyol.app'i takip edin.",
 ]
 
 
@@ -115,16 +115,43 @@ def cached(name, url):
     return json.loads(f.read_text())
 
 
-def verses(key):
+# 12-29 kullanıcı: meal güncel Diyanet mealiyle birebir aynı olsun, kaynak gösterilebilsin. Türkçe metin artık
+# Diyanet İşleri Başkanlığı Kur'an-ı Kerim Meali (yeni; data/diyanet_meal.json, diyanet_meal.py). Arapça yine Quran.com.
+# Eski metin (Quran.com 77 = 1990'a kadarki eski Diyanet meali + "tanrı"->"ilah") yalnız eski=True ile: daha önce
+# paylaşılanların içerik anahtarı (bulk.key) onunla üretildi, yeniden paylaşım denetimi için gerekir.
+DIYANET = HERE / "data" / "diyanet_meal.json"
+_DIYANET = None
+
+
+def diyanet(key):
+    global _DIYANET
+    if _DIYANET is None:
+        _DIYANET = json.loads(DIYANET.read_text())
+    return _DIYANET[key]
+
+
+def verses(key, eski=False):
     """'94:5-6' -> [(arapça, meal), ...]"""
     sura, rng = key.split(":")
     a, _, b = rng.partition("-")
     out = []
     for n in range(int(a), int(b or a) + 1):
         v = cached(f"{sura}_{n}.json", f"https://api.quran.com/api/v4/verses/by_key/{sura}:{n}?translations=77&fields=text_uthmani")["verse"]
-        meal = re.sub(r"<sup.*?</sup>|<[^>]+>", "", v["translations"][0]["text"])
-        out.append((v["text_uthmani"], ilah(html.unescape(meal).strip())))
+        if eski:
+            meal = re.sub(r"<sup.*?</sup>|<[^>]+>", "", v["translations"][0]["text"])
+            meal = ilah(html.unescape(meal).strip())
+        else:
+            meal = diyanet(f"{sura}:{n}")
+        out.append((v["text_uthmani"], meal))
     return out
+
+
+def tirnak(meal):
+    """Meal tırnak içinde; metin kendi tırnağını içeriyorsa (Tâhâ 14 “Şüphe yok ki...”, Mülk 23 De ki: “...”) iç içe
+    tırnak olmasın, metin olduğu gibi kalır."""
+    if "\u201c" in meal:  # metnin kendi tırnağı var (De ki: “...”): Diyanet noktalaması bozulmasın, dış tırnak yok
+        return meal
+    return f"\u201c{meal}\u201d"
 
 
 # Quran.com'daki Diyanet meali bazı ayetlerde "tanrı" der (ör. Tâhâ 14); güncel Diyanet meali
@@ -322,7 +349,32 @@ def page(body, story=False):
     return f'<!doctype html><meta charset="utf-8"><style>{css}</style><div class="pattern"></div><div class="frame"></div><div class="wrap"><div class="inner">{body}</div></div>{follow}{foot}{FIT_JS}'
 
 
+MEAL_SOURCE = "Diyanet İşleri Başkanlığı meali"
+ESKI = {}  # yeni açıklama parçası -> aynı ayetin eski (Quran.com 77) açıklama parçası; series.py "eski" anahtarı için
+
+
+def genislet(key):
+    """Diyanet meali bazı ardışık ayetleri tek metinde verir (ör. 114:1-6). İstenen ayet böyle bir grubun içindeyse
+    numara grubun tamamına genişler; kartta yazan ayet numarası metinle uyuşsun."""
+    sura, rng = key.split(":")
+    a, _, b = rng.partition("-")
+    a, b = int(a), int(b or a)
+    same = lambda x, y: x > 0 and f"{sura}:{x}" in _DIYANET_ALL() and diyanet(f"{sura}:{x}") == diyanet(f"{sura}:{y}")
+    while same(a - 1, a):
+        a -= 1
+    while same(b + 1, b):
+        b += 1
+    return f"{sura}:{a}" + (f"-{b}" if b != a else "")
+
+
+def _DIYANET_ALL():
+    diyanet("1:1")
+    return _DIYANET
+
+
 def ayet(key, kicker, title=None):
+    asil = key
+    key = genislet(key)
     vs = verses(key)
     ar = " ".join(v[0] for v in vs)
     meal = " ".join(dict.fromkeys(v[1] for v in vs))  # birleşik mealde (30:17-18) aynı metin bir kez
@@ -332,9 +384,13 @@ def ayet(key, kicker, title=None):
         f'<div class="kicker">{html.escape(kicker)}</div>'
         + (f'<div class="title">{html.escape(title)}</div>' if title else "")
         + f'<div class="rule"></div><div class="ar">{ar}</div><div class="rule"></div>'
-        f'<div class="meal">“{html.escape(meal)}”</div><div class="ref">{html.escape(ref)}</div>'
+        f'<div class="meal">{html.escape(tirnak(meal))}</div><div class="ref">{html.escape(ref)}</div>'
     )
-    return body, f"“{meal}”\n({ref}, Diyanet İşleri meali)"
+    cap = f"{tirnak(meal)}\n({ref}, {MEAL_SOURCE})"
+    eski = " ".join(dict.fromkeys(v[1] for v in verses(asil, eski=True)))
+    s_, n_ = asil.split(":")
+    ESKI[cap] = f"“{eski}”\n({sura_name(s_)} Suresi {n_.replace('-', '–')}. ayet, Diyanet İşleri meali)"
+    return body, cap
 
 
 def vakit(d, n):

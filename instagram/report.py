@@ -145,7 +145,7 @@ def queue_line(queue, yday_count):
         keys = bulk.sent_ids() | bulk.published()[0]
     except Exception as e:  # noqa: BLE001
         return f"KUYRUK: okunamadı ({e})"
-    fresh = [q for q in queue if q["kind"] != "pack" and bulk.key(q["caption"]) not in keys
+    fresh = [q for q in queue if q["kind"] != "pack" and bulk.key(q["caption"]) not in keys and q.get("eski") not in keys
              and q.get("slot") not in ("sabah", "test", "gonder", "kandil", "tekrar")]
     days = len(fresh) / 19
     warn = "UYARI: " if days < 4 or yday_count < 15 else ""
@@ -155,6 +155,7 @@ def queue_line(queue, yday_count):
 def main():
     queue = json.loads((HERE / "queue.json").read_text())
     by_key = {bulk.key(i["caption"]): i for i in queue}
+    by_key.update({i["eski"]: i for i in queue if i.get("eski") and i["eski"] not in by_key})  # 12-29 eski meal
     reels = all_reels()
     with ThreadPoolExecutor(8) as ex:
         ins = list(ex.map(insights, reels))
