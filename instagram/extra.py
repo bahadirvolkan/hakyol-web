@@ -16,6 +16,9 @@ items = sorted((x for x in json.loads((B.HERE / "extra.json").read_text())
 for x in items:
     at = datetime.strptime(x["at"], "%Y-%m-%dT%H:%M").replace(tzinfo=B.TSI)
     wait = (at - datetime.now(B.TSI)).total_seconds()
+    if wait > 3 * 3600:  # 12-30: günde iki ayrı saat (00:40, 21:40); her biri kendi zamanlanmış çalışmasında
+        print("sonraki çalışmaya kaldı", x["id"], x["at"])
+        continue
     if wait > 0:
         print("bekleniyor", x["id"], x["at"], flush=True)
         time.sleep(wait)

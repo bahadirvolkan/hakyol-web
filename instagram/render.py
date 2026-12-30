@@ -342,6 +342,7 @@ def page(body, story=False):
     target = re.search(r"<!--send:(.+?)-->", body)
     if target:
         small, big = target.group(1), "Her gün bir dua için takip edin."
+        send = SEND_SVG  # 12-30: hedefli satırda her zaman gönder simgesi (hadis kartında Arapça yok; "Kaydet" seçimi yer imi koyuyordu)
     icon = FOLLOW_SVG if "takip" in big.lower() else ""
     small = f'<p>{html.escape(small)}{send}</p>' if small else ""
     follow = f'<div class="follow">{small}<div>{html.escape(big)}{icon}</div></div>'

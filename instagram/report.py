@@ -78,6 +78,8 @@ def classify(caption, by_key, when=None):
     cap = caption or ""
     if "hediyeli kampanya" in cap:  # 12-25 Ramazan kampanyası ön duyurusu (22:00)
         return "hediye", "", ""
+    if cap.startswith("Bu duayı sevdiğine gönder."):  # 12-30 kullanıcı: 3 gün günde 2 ek dua reels (extra.json)
+        return "sevdigine", "", ""
     if "yoruma İNDİR yazın" in cap:
         return "tanitim", "", ""
     if "Cumanız" in cap or "Hayırlı Cumalar" in cap:

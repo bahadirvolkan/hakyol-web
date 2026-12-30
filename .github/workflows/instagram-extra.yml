@@ -3,6 +3,12 @@ name: instagram-extra
 
 on:
   workflow_dispatch:
+  # 12-30 kullanıcı: "sevdiğine gönder" dua reels'i 12-31..01-02 her gün 00:40 ve 21:40 TSİ; 20 dk önce başlar. 01-03'te kaldır.
+  schedule:
+    - cron: "20 21 30,31 12 *"
+    - cron: "20 21 1 1 *"
+    - cron: "20 18 31 12 *"
+    - cron: "20 18 1,2 1 *"
 
 concurrency:
   group: instagram-extra
