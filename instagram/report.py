@@ -140,6 +140,26 @@ def reach_line(reach):
     return f"{warn}ERİŞİM: dün {reach}, önceki 7 gün medyanı {base} (%{round(100 * reach / base)})."
 
 
+def version_line():
+    """12-30: iOS 2.1.1 12-13'te yayına girdi, Android 2.1 hiç gönderilmedi; 17 gün fark edilmedi (kullanıcı Android
+    telefondan gördü). İki mağazanın canlı sürümü her raporda; farklıysa UYARI."""
+    def fetch(url):
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        return urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "ignore")
+    try:
+        ios = json.loads(fetch("https://itunes.apple.com/lookup?id=6794740149&country=tr"))["results"][0]["version"]
+    except Exception:  # noqa: BLE001
+        ios = "?"
+    try:
+        m = re.search(r'\[\[\["(\d+\.\d+(?:\.\d+)?)"\]\]',
+                      fetch("https://play.google.com/store/apps/details?id=com.bahadir.hakyol&hl=tr&gl=TR"))
+        play = m.group(1) if m else "?"
+    except Exception:  # noqa: BLE001
+        play = "?"
+    warn = "UYARI: " if ios != play else ""
+    return f"{warn}SÜRÜM: App Store {ios}, Play {play}."
+
+
 def queue_line(queue, yday_count):
     """12-26: kuyruk 12-25 13:33'te sessizce tükendi, ~1 gün reels çıkmadı. Kalan normal akış öğesi ve dünkü sayı
     her raporun başında; eşik altıysa UYARI (bulut rutini e-postada en üste taşır)."""
@@ -195,6 +215,7 @@ def main():
           f"Reels medyan izlenme (24 sa+): son 7 gün {med(w1)} (n={len(w1)}), önceki 7 gün {med(w0)} (n={len(w0)}).", "",
           queue_line(queue, len(yrows)), "",
           reach_line(acct[0].get("reach")), "",
+          version_line(), "",
           f"## Dün yayınlanan {len(yrows)} reels (izlenme henüz olgunlaşmadı, ~{max([r['yas_saat'] for r in yrows] or [0])} sa)", "",
           "| saat | tür | zemin | izlenme | erişim | izleme sn | paylaşım | önceki reels dk | ilk satır |", "|---|---|---|---|---|---|---|---|---|"]
     md += [f"| {r['zaman'][11:]} | {r['tur']} | {r['zemin']} | {r['views']} | {r['reach']} | {r['izleme_ms'] / 1000:.1f} | "
