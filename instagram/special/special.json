@@ -32,7 +32,7 @@
   "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
  },
  "2026-12-30": {
-  "hour": 22,
+  "hour": 12,
   "video": "hediye_1.mp4",
   "caption": "hediye.txt",
   "story": true,
@@ -40,7 +40,7 @@
   "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
  },
  "2026-12-31": {
-  "hour": 22,
+  "hour": 12,
   "video": "hediye_2.mp4",
   "caption": "hediye.txt",
   "story": true,
@@ -48,7 +48,7 @@
   "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
  },
  "2027-01-01": {
-  "hour": 22,
+  "hour": 13,
   "video": "hediye_3.mp4",
   "caption": "hediye.txt",
   "story": true,
@@ -56,7 +56,7 @@
   "not": "Ramazan kampanyası ön duyurusu (ölçüm denemesi); kullanıcı metni ve onayı 12-25"
  },
  "2027-01-02": {
-  "hour": 22,
+  "hour": 12,
   "video": "hediye_1.mp4",
   "caption": "hediye.txt",
   "story": true,
