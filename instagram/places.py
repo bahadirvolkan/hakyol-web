@@ -157,15 +157,17 @@ def _join(parts, out, gap=0.4):
 
 def ayet_audio(key, out, limit):
     """12-31: ayet videosunun sesi (müzik yok). Besmele + tilavet; tilavet `limit` sn'yi aşarsa yalnız Besmele.
-    Tevbe (9) Besmelesiz; Fâtiha 1. ayetten başlıyorsa Besmele zaten ayetin kendisi. Ses kalmazsa 1 sn sessizlik."""
+    Tevbe (9) Besmelesiz, İstiâze ile; Fâtiha 1. ayetten başlıyorsa Besmele zaten ayetin kendisi. Ses kalmazsa 1 sn sessizlik."""
     sura, rng = key.split(":")
     first = int(rng.partition("-")[0])
     besmele = int(sura) != 9 and not (int(sura) == 1 and first == 1)
+    # Tevbe'de Besmele okunmaz; yerine İstiâze (Eûzü). 12-31: ilk Tevbe reels'i (9:121, uzun) tamamen sessiz çıktı.
+    name = "001001.mp3" if besmele else "audhubillah.mp3" if int(sura) == 9 else None
     parts = []
-    if besmele:
-        b = out.parent / "tilavet-001001.mp3"
+    if name:
+        b = out.parent / f"tilavet-{name}"
         if not b.exists():
-            req = urllib.request.Request(f"{RECITER}/001001.mp3", headers={"User-Agent": "hakyol.app"})
+            req = urllib.request.Request(f"{RECITER}/{name}", headers={"User-Agent": "hakyol.app"})
             b.write_bytes(urllib.request.urlopen(req, timeout=60).read())
         parts.append(b)
     til = recitation(key, out.with_name(out.stem + "-ayet.mp3"), limit)
@@ -175,7 +177,7 @@ def ayet_audio(key, out, limit):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", "1",
                         "-c:a", "libmp3lame", "-q:a", "2", str(out)], check=True)
         return out
-    print("ses:", key, "besmele" if besmele else "", "tilavet" if til else "(tilavet uzun, yalnız besmele)")
+    print("ses:", key, name or "", "tilavet" if til else "(tilavet uzun, yalnız giriş)")
     return _join(parts, out)
 
 
