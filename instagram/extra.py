@@ -25,4 +25,5 @@ for x in items:
     if x["caption"].strip() in {c.strip() for c in B.published()[1]}:
         print("zaten paylaşılmış", x["id"])
         continue
-    B.publish(f"{B.EXTRA_RAW}/{x['file']}", x["caption"], x["id"], "extra")
+    # 12-31 kullanıcı (seçenek 2): dua reels'i 60 dk kuralına takılmadan tam saatinde
+    B.publish(f"{B.EXTRA_RAW}/{x['file']}", x["caption"], x["id"], "extra", gap=0 if x["id"].startswith("dua-") else 60)

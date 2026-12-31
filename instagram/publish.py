@@ -56,11 +56,16 @@ def call(method, path, **params):
         sys.exit(f"{method} {path}: HTTP {e.code} {e.read().decode()[:400]}")
 
 
+DUA_PREFIX = "Bu duayı sevdiğine gönder."
+
+
 def wait_gap(minutes=60):
     """11-22 analizi: 40 dk'dan sık atılan reels'in %26'sı dağıtım almadı (Cuma 30 dk'lık seri: 5'in 4'ü).
     Son reels'ten bu yana en az `minutes` dk geçmesini bekler (hikâyeler sayılmaz)."""
-    last = call("GET", f"{IG_USER}/media", fields="timestamp", limit=1).get("data", [])
-    if not last:
+    last = call("GET", f"{IG_USER}/media", fields="timestamp,caption", limit=1).get("data", [])
+    if not last or minutes <= 0:
+        return
+    if (last[0].get("caption") or "").startswith(DUA_PREFIX):  # 12-31 kullanıcı (seçenek 2): dua denemesi zinciri kaydırmasın
         return
     ago = datetime.now(timezone.utc) - datetime.strptime(last[0]["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
     wait = timedelta(minutes=minutes) - ago

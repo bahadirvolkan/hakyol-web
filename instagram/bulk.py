@@ -358,7 +358,7 @@ def main():
     publish(f"{RAW}/{mp4.name}", with_cta(item), item["id"], item["kind"], thumb)
 
 
-def publish(url, caption, item_id, kind, thumb=1000, google=True):
+def publish(url, caption, item_id, kind, thumb=1000, google=True, gap=60):
     caption = P.add_google(caption) if google else caption
     for _ in range(10):  # raw.githubusercontent push'tan hemen sonra 404 verebilir
         try:
@@ -366,7 +366,7 @@ def publish(url, caption, item_id, kind, thumb=1000, google=True):
             break
         except P.urllib.error.HTTPError:
             time.sleep(15)
-    P.wait_gap(60)
+    P.wait_gap(gap)
     for attempt in range(3):
         c = P.call("POST", f"{P.IG_USER}/media", media_type="REELS", video_url=url, caption=caption, thumb_offset=thumb)["id"]
         for _ in range(72):
