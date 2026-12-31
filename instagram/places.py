@@ -94,7 +94,7 @@ MAX_RECITATION = 7  # 11-19: yalnız kısa ayetler tilavetli (reels 6-9 sn); uzu
 # 12-31 kullanıcı (DM eleştirisi birden fazla): ayetli hiçbir videoda müzik yok (ney/flüt dahil). Ses: başta Besmele
 # kıraati + ayetin Arapça tilaveti; tilavet sınırı aşarsa yalnız Besmele, sonrası sessiz. Tevbe'de Besmele okunmaz.
 # Hadis/dua (ayet olmayan) videolarında yavaş ney kalır. Sınırlar: kart reels'i kısa kalsın (11-22: ort. izleme 4 sn).
-MAX_CARD, MAX_FLOW = 16, 45
+MAX_CARD, MAX_FLOW = 25, 45  # 12-31 kullanıcı: 16 sn ile ayetlerin %59u yalnız Besmele kalıyordu; 25 sn ~%77 tilavetli
 
 
 def verse_key(caption):
