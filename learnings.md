@@ -1,28 +1,38 @@
-# Hakyol IG learnings (en son: 2026-12-30)
+# Hakyol IG learnings (en son: 2026-12-31)
 
 ## Doğrulanan
 - Takılma bimodal: reels ya ~1800+ ya <400; takılanda izleme süresi farkı yok (3-10 sn) -> sorun içerik değil dağıtım.
-- Zeminden bağımsız ~%15-20 taban takılma (son 7 gün %15 n=93; önceki 7 gün %20 n=133; 24 sa+, tanıtım/hediye hariç).
-- Reels arası dakika ve tür (tekrar %23 n=44, single %18 n=148, cuma %8 n=12; 14 gün) takılmayı anlamlı değiştirmiyor.
-- Single büyük meal yazısı (24 Ara 15:15): izleme süresi medyanı 4.6 sn (sonra n=92) vs 4.7 (önce n=71), izlenme düz -> zarar yok.
-- Çıkarılan 7 zemin (23 Ara 18:42 + v51601 25 Ara) sonra hiç kullanılmadı (media.csv'de 0 satır); etiket hatası yok.
-- Tanıtımda ikinci gün (aynı video) çöküş: 26 Ara 89, 28 Ara 74 (n=2/2); ilk günler 1128, 1434, 79, 1200 (3/4 iyi).
+- Zeminden bağımsız ~%13-20 taban takılma (son 7 gün %13 n=91; önceki 7 gün %19 n=133; 24 sa+, tanıtım/hediye hariç).
+- Reels arası dakika ve tür (tekrar %21 n=38, single %16 n=152; 14 gün) takılmayı anlamlı değiştirmiyor.
+- Single büyük meal yazısı (24 Ara): izleme süresi medyanı 4.6 sn (sonra n=92) vs 4.7 (önce n=71) -> zarar yok.
+- Çıkarılan 7 zemin sonra hiç kullanılmadı (etiket hatası yok).
+- Tanıtımda ikinci gün (aynı video) çöküş: 2. gün 94, 80, 45 (n=3/3 çöktü); 1. gün 1134, 1434, 83, 1215 (3/4 iyi). Sürüm 3 ilk günü de çöktü (83).
+- Doğa-* zemin sağlam: 25 Ara+ single 24 sa+ 0/19 takılan.
 
 ## Test ediliyor
-- Cami-* zayıf: 23 Ara 18:42 sonrası 3/11 takılan (%27) vs diğer zeminler 8/56 (%14); cami-2 2/5, cami-4 14 günde 3/4. n küçük, hüküm yok.
-- Gökyüzü (bg) yeni sinyal: sonrası 3/7 takılan (bg05 2/2, bg04 1/1; bg03 0/3 iyi). Önceki "gökyüzü 0/5" geçersiz; zemin bazında bak.
-- Diğer zayıf adaylar (n<=6, 14 gün): v14319 2/3, v51596 2/3, v51665 2/4, v2186 2/4, su-6 2/5.
-- Saat 16/18 deneyi (25 Ara 11:15 -> 1 Oca): 26-29 Ara 16:xx n=4 + 18:xx n=4, 8/8 iyi (1398-2845, medyan 1756). Eski %25/%17 ile P(8/8 iyi) ~%15-20; n<5/saat, hüküm yok. HOUR_BEST'teki v2186 28 Ara 11:03'te takıldı: "hiç takılmamış" listesi güvenilmez.
-- Tanıtım 12-29 (sürüm 4, yeni Diyanet metni, ilk gün): 1200 izl / 2.8 sn / 105 beğeni / 12 kayıt; 12-29 link dokunuşu 3 (kaynak belirsiz, n=1). 12-30 ikinci gün: çöküş beklenir (test).
-- Hediye (22:00): 27 Ara 108, 28 Ara 64, 29 Ara 43 izlenme (3.9-4.8 sn), yorum 0. Kurulum verisi yok; eşik ölçülemez. 22:00 normalde en iyi saatlerden (medyan 2225).
-- Meal değişimi (29 Ara 20:20): sonrası olgun reels yok (en yaşlısı <24 sa; 1580/1810/1600); hüküm yok.
-- Geçici dolum: normal single medyanıyla aynı düzey (1955 n=30); kuyruk 30 Ara itibarıyla ~3.9 gün (75 öğe) -> bitmeden doldurulmazsa 25 Ara tipi kesinti.
+- Cami-* zayıf: 24 Ara+ single 3/14 (%21) takılan; cami-2 en kötü (27 Ara 2/2, önceki 2/5). n küçük, hüküm yok.
+- Gökyüzü (bg): 24 Ara+ 4/9 takılan (bg05 2, bg10 1, bg04 1; bg03 iyi). Zemin bazında bak, n küçük.
+- Mixkit su (v*) 4/30 (%13), su-* 1/8; zayıf adaylar n<=6: v2186 (28 Ara 11:03 de takıldı), v51665, su-6; su-5 30 Ara 01:13 87 izl (n=1).
+- Saat 16/18 deneyi (25 Ara -> 1 Oca): 26-29 Ara 16:xx 4/4 ve 18:xx 4/4 iyi (1400-2900); n<5/saat, hüküm yok. 30 Ara 16/18 henüz 24 sa dolmadı (1746, 1721).
+- Tanıtım 29 Ara (sürüm 4, Diyanet) 1215 / 2.8 sn / 105 beğeni; 30 Ara ikinci gün 45 / 4.0 sn (çöküş doğrulandı). Link dokunuşu 0.
+- Hediye (22:00): 116, 69, 58, 48 azalıyor (3.4-4.7 sn), beğeni <=4, yorum 0; kurulum verisi yok. 01-01'den 12:00.
+- Meal değişimi (29 Ara 20:20): 30 Ara single izleme medyanı 4.7 sn (n=16) vs 24-29 Ara 4.6 (n=78), zarar yok; izlenme olgunlaşmadı.
+- Geçici dolum: normal medyanla aynı düzey; kuyruk 31 Ara ~3.1 gün (58 öğe) -> 25 Ara tipi kesinti riski.
+- Sevdiğine gönder dua testi (31 Ara 00:40 başladı): 31 Ara 02:02 reels 1237 / 124 beğeni / 6 kayıt (n=1, olgunlaşmadı). Gönderim/1000 erişim sonra ölç.
 
 ## Çürütülen
 - Reels arası dakika etkisi, tür farkı (fark yok).
 - "6 zemin %80 takılma" (gerçek %26, n=34).
 - "Ayetli tanıtım açılışı kalıcı kazanç": ilk gün 1434, tekrarda <100.
-- "Çıkarılan zeminlerin çıkarımı genel takılmayı düşürür": ölçülebilir etki yok (%17 -> %15-17).
+- "Çıkarılan zeminlerin çıkarımı genel takılmayı düşürür": ilk ölçümde etki yoktu (%17 -> %15-17); son 7 gün %13 ama zayıf sinyal.
+
+## 2026-12-31
+- Dün (30 Ara) 18 reels, 29440 izlenme (~30 sa); normal 16 medyan 1863; erken düşük yalnız su-5 87. Hesap erişimi 14623 (önceki 7 gün medyanı 17686, %83).
+- Son 7 gün medyan 1950 (n=91) vs 1849 (n=133); takılma %13 vs %19. Hafif iyi.
+- Takipçi 816 (+17); profil 33; link dokunuşu 0 (29 Ara 3).
+- 27-30 Ara 24 sa+ takılan normal 7: cami-2 x2, cami-4, v2186, bg05, bg10, su-5; tanıtım x3, hediye x3.
+- Tanıtım 45 / 4.0 sn; hediye 48 / 3.4 sn.
+- Kuyruk ~3.1 gün (58 öğe).
 
 ## 2026-12-30
 - Dün (29 Ara) 20 reels, 36128 izlenme (~30 sa); normal reels medyan 1870; yalnız erken düşük bg10 251 (18 sa, olgunlaşmadı) ve su-5 44 (6 sa).
@@ -72,12 +82,3 @@
 - Dünkü reels'lerden 24 sa+ takılan yok (en yaşlısı 31 sa); 3 düşük: v18162 253 (20 sa), v51601 83, v19501 48 (7 sa, erken).
 - Son 3 günde 11 takılan; 6'sı eski kötü zemin/bg10 (v570 x2, bg07, v51600, v572 ve bg10), hepsi 23 Ara 18:42 öncesi yayın.
 - Tanıtım 24 Ara: 1050 izlenme, 1.7 sn, 7 kayıt (en yüksek tanıtım); 23 Ara 795.
-
-## 2026-12-24
-- Dün (23 Ara) 20 reels, toplam izlenme 28617 (önceki gün 38744), medyan 1586 (~30 sa, olgunlaşmadı); 24 sa+ takılan 4 (v50566, v572, v51600, v529). Hesap erişimi 13925 (önceki gün 18275).
-- Son 7 gün medyan 1853 (n=116) vs önceki 7 gün 1751 (n=129); takılma %18.1 vs %20.2. Hafif iyileşme, anlamlı değil.
-- Takipçi 734 (+7); profil ziyareti 47, link dokunuşu 0 (üç gündür 0).
-- Kötü zeminler hâlâ havuzda: dün v572 ve v51600 yine takıldı; son 3 günde (rapor listesi) 11 takılanın 6'sı kötü liste/bg10 kaynaklı (v570 x2, bg07 x2, v51601, bg10); kalan 5 başka zemin.
-- Yeni takılan zeminler (v529, v50566) normalde iyi: tek seferlik, hüküm yok.
-- Tanıtım reels'i ilk kez tur=tanitim: 542 izlenme, 1.9 sn.
-- Günlük toplam izlenme 14 günde 25-39 bin bandında, 23 Ara en düşük yarısında.
