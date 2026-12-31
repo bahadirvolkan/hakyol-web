@@ -47,6 +47,7 @@ for(var i=0;t&&i<40&&t.scrollHeight>m.clientHeight;i++){t.style.fontSize=(parseF
 
 
 def build(source, start, crop_x, key, mp4, kicker="Hayırlı Cumalar"):
+    raise SystemExit("12-31: ayetli videoda müzik yok; build() müzikli. card_reel kullanın.")
     vs = R.verses(key)
     meal = " ".join(dict.fromkeys(v[1] for v in vs))
     sura, nums = key.split(":")
@@ -175,23 +176,30 @@ def background(seed, cache, pool=None):
 CARD_SECS = 6
 
 
-def compose(bg, layers, mp4, seed, secs=CARD_SECS):
-    rnd = random.Random(seed)
-    track = rnd.choice(MUSIC)
-    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(track)],
-                               capture_output=True, text=True, check=True).stdout)
-    a_start = rnd.uniform(5, dur - secs - 5)
-    inputs = ["-i", str(bg)]
+def compose(bg, layers, mp4, seed, secs=CARD_SECS, audio=None):
+    """audio: ayet sesi (places.ayet_audio; 12-31'den beri ayette müzik yok). Video sesin sonuna kadar uzar."""
+    import places as PL
+    if audio:
+        secs = max(secs, round(PL.duration(audio) + 1.5, 1))
+        inputs = ["-stream_loop", "-1", "-i", str(bg)]
+    else:
+        rnd = random.Random(seed)
+        track = rnd.choice(MUSIC)
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(track)],
+                                   capture_output=True, text=True, check=True).stdout)
+        a_start = rnd.uniform(5, dur - secs - 5)
+        inputs = ["-i", str(bg)]
     for p in layers:
         inputs += ["-loop", "1", "-framerate", "30", "-t", str(secs), "-i", str(p)]
-    inputs += ["-ss", f"{a_start:.1f}", "-t", str(secs), "-i", str(track)]
+    inputs += ["-i", str(audio)] if audio else ["-ss", f"{a_start:.1f}", "-t", str(secs), "-i", str(track)]
     fc = f"[0:v]drawbox=c=0x07110D@{dim(bg)}:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
     last = "bg"
     for i in range(len(layers)):
         fc += f"[{last}][{i + 1}:v]overlay=0:0[v{i}];"
         last = f"v{i}"
     a = len(layers) + 1
-    fc += (f"[{last}]format=yuv420p[v];"
+    fc += f"[{last}]format=yuv420p[v];"
+    fc += (f"[{a}:a]adelay=500|500,apad,loudnorm=I=-16:TP=-1.5,aresample=44100[a]" if audio else
            f"[{a}:a]loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.4,afade=t=out:st={secs - 0.8}:d=0.8,aresample=44100[a]")
     subprocess.run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]",
                     "-t", str(secs), "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
@@ -200,13 +208,17 @@ def compose(bg, layers, mp4, seed, secs=CARD_SECS):
 
 
 def card_reel(body, mp4, seed, pool=None):
-    return compose(background(seed, R.CACHE / "sky", pool), card_layers(body, mp4.stem), mp4, seed)
+    import places as PL
+    key = PL.text_key(body)  # 12-31: ayet kartı -> Besmele + tilavet, müzik yok; hadis/dua kartı -> ney
+    audio = PL.ayet_audio(key, R.CACHE / f"{mp4.stem}-ses.mp3", PL.MAX_CARD) if key else None
+    return compose(background(seed, R.CACHE / "sky", pool), card_layers(body, mp4.stem), mp4, seed, audio=audio)
 
 
 # 11-23 test B (kullanıcı onayı): 15-30 sn'lik uzun pasaj (Âyetü'l-Kürsî, İnşirah...). Başlık, kaynak ve davet ilk
 # kareden ekranda; meal yazılır gibi harf harf belirir (11-26 kullanıcı: kelime kelime akış takibi zorlaştırıyordu).
 # Metin bir kez çizilir, harf konumları tarayıcıda ölçülür; maske harf harf açılır (Pillow, ham kareler ffmpeg'e).
-CPS = 16  # saniyede harf (Türkçe sessiz okumanın biraz altında: yazı okunarak takip edilsin)
+CPS = 22  # saniyede harf. 12-31 kullanıcı: 16 yavaştı, harf harf (daktilo) çıkış gözü yoruyordu; örtü kalkar gibi akış
+FEATHER = 160  # akışın yumuşak kenarı (px): örtü satır üzerinden kayarak kalkar
 FLOW_LEAD, FLOW_HOLD = 1.3, 2.6
 # 12-01 kullanıcı onayı: yazı akmadan önce ilk ~1 sn ortada kanca cümlesi (izleyici kaydırmadan dursun), sonra meal akar.
 HOOK_SECS = 1.1
@@ -281,36 +293,70 @@ def flow_secs(meal):
 def flow_reel(title, ref, meal, send, mp4, seed, kicker="Hakyol"):
     from PIL import Image, ImageDraw
     base, text, rects, hook = flow_layers(title, ref, meal, send, mp4.stem, kicker)
-    secs = flow_secs(meal)
+    import places as PL
+    key = PL.text_key(ref)  # 12-31: ayet -> Besmele + tilavet (uzunsa yalnız Besmele), müzik yok
+    audio = PL.ayet_audio(key, R.CACHE / f"{mp4.stem}-ses.mp3", PL.MAX_FLOW) if key else None
+    secs = max(flow_secs(meal), round(PL.duration(audio) + 1.5, 1)) if audio else flow_secs(meal)
     txt = Image.open(text).convert("RGBA")
     clear = Image.new("RGBA", txt.size, (0, 0, 0, 0))
     hook_frame = Image.open(hook).convert("RGBA").tobytes()
     mask = Image.new("L", txt.size, 0)
     draw = ImageDraw.Draw(mask)
     bg = background(seed, R.CACHE / "sky")
-    rnd = random.Random(seed)
-    track = rnd.choice(MUSIC)
-    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(track)],
-                               capture_output=True, text=True, check=True).stdout)
-    a_start = rnd.uniform(5, dur - secs - 5)
+    if not audio:
+        rnd = random.Random(seed)
+        track = rnd.choice(MUSIC)
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(track)],
+                                   capture_output=True, text=True, check=True).stdout)
+        a_start = rnd.uniform(5, dur - secs - 5)
     # 10 sn'lik gökyüzü klibi yarı hızda (20 sn) ve döngüde: uzun pasajda da arka plan akar.
     fc = (f"[0:v]setpts=2.0*PTS,fps=30,drawbox=c=0x07110D@{dim(bg) + 0.02:.2f}:t=fill,trim=duration={secs},setpts=PTS-STARTPTS[bg];"
           f"[bg][1:v]overlay=0:0[b];[b][2:v]overlay=0:0,format=yuv420p[v];"
-          f"[3:a]loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.6,afade=t=out:st={secs - 1.2}:d=1.2,aresample=44100[a]")
+          + (f"[3:a]adelay=500|500,apad,loudnorm=I=-16:TP=-1.5,aresample=44100[a]" if audio else
+             f"[3:a]loudnorm=I=-16:TP=-1.5,afade=t=in:d=0.6,afade=t=out:st={secs - 1.2}:d=1.2,aresample=44100[a]"))
     proc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", str(bg),
                              "-loop", "1", "-framerate", "30", "-t", str(secs), "-i", str(base),
                              "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{txt.size[0]}x{txt.size[1]}", "-r", "30", "-i", "-",
-                             "-ss", f"{a_start:.1f}", "-t", str(secs), "-i", str(track),
+                             *(["-i", str(audio)] if audio else ["-ss", f"{a_start:.1f}", "-t", str(secs), "-i", str(track)]),
                              "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", str(secs),
                              "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-c:a", "aac", "-b:a", "128k",
                              "-movflags", "+faststart", str(mp4)], stdin=subprocess.PIPE)
-    shown, frame = 0, clear.tobytes()
+    # 12-31 kullanıcı: harf harf değil, kapalı metnin üstünden örtü kalkar gibi. Harf kutuları satırlara toplanır; yumuşak
+    # kenarlı bir silme satır satır soldan sağa akar (bir satırın kuyruğu sönerken sonraki başlar). Hız CPS ile aynı
+    # okuma süresi; tilavet daha uzunsa yazı yine bu hızda biter, kalan sürede metin ekranda durur.
+    lines = []
+    for left, top, right, bottom in rects:
+        if lines and abs(top - lines[-1][1]) < (bottom - top) / 2:
+            ln = lines[-1]
+            ln[0], ln[1], ln[2], ln[3] = min(ln[0], left), min(ln[1], top), max(ln[2], right), max(ln[3], bottom)
+        else:
+            lines.append([left, top, right, bottom])
+    starts, total = [], 0
+    for ln in lines:
+        starts.append(total)
+        total += ln[2] - ln[0]
+    speed = (total + FEATHER) / max(1.0, len(rects) / CPS)  # px/sn
+    ramp = Image.linear_gradient("L").rotate(-90).resize((FEATHER, 1))  # sol açık (255) -> sağ kapalı (0)
+    frame, last_pos = clear.tobytes(), -1
     for f in range(int(secs * 30) + 1):
-        want = min(len(rects), max(0, int((f / 30 - FLOW_LEAD) * CPS)))
-        if want != shown:
-            for left, top, right, bottom in rects[shown:want]:
-                draw.rectangle([left - 6, top - 4, right + 3, bottom + 4], fill=255)  # italik taşma payı
-            shown = want
+        pos = int(max(0.0, f / 30 - FLOW_LEAD) * speed)
+        if pos != last_pos and last_pos <= total + FEATHER:
+            last_pos = pos
+            draw.rectangle([0, 0, *mask.size], fill=0)
+            for (left, top, right, bottom), st in zip(lines, starts):
+                if pos <= st:
+                    break
+                x0, x1, y0, y1 = left - 6, right + 3, top - 4, bottom + 4  # italik taşma payı
+                edge = left + pos - st
+                solid = edge - FEATHER
+                if solid >= x1:
+                    draw.rectangle([x0, y0, x1, y1], fill=255)
+                    continue
+                if solid > x0:
+                    draw.rectangle([x0, y0, solid, y1], fill=255)
+                g0, g1 = max(0, x0 - solid), min(FEATHER, x1 - solid)
+                if g1 > g0:
+                    mask.paste(ramp.crop((g0, 0, g1, 1)).resize((g1 - g0, y1 - y0)), (solid + g0, y0))
             frame = Image.composite(txt, clear, mask).tobytes()
         proc.stdin.write(hook_frame if f / 30 < HOOK_SECS else frame)
     proc.stdin.close()

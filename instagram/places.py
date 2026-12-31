@@ -90,7 +90,11 @@ def secs_for(body):
 
 
 RECITER = "https://everyayah.com/data/Alafasy_128kbps"  # Mişari Raşid el-Afasi (Quran.com tilavet 7)
-MAX_RECITATION = 7  # 11-19: yalnız kısa ayetler tilavetli (reels 6-9 sn); uzunlar kısa ney
+MAX_RECITATION = 7  # 11-19: yalnız kısa ayetler tilavetli (reels 6-9 sn); uzunlar kısa ney (12-31'den beri kullanılmıyor)
+# 12-31 kullanıcı (DM eleştirisi birden fazla): ayetli hiçbir videoda müzik yok (ney/flüt dahil). Ses: başta Besmele
+# kıraati + ayetin Arapça tilaveti; tilavet sınırı aşarsa yalnız Besmele, sonrası sessiz. Tevbe'de Besmele okunmaz.
+# Hadis/dua (ayet olmayan) videolarında yavaş ney kalır. Sınırlar: kart reels'i kısa kalsın (11-22: ort. izleme 4 sn).
+MAX_CARD, MAX_FLOW = 16, 45
 
 
 def verse_key(caption):
@@ -111,7 +115,7 @@ def duration(f):
                                 capture_output=True, text=True, check=True).stdout)
 
 
-def recitation(key, out):
+def recitation(key, out, limit=None):
     """Ayetin Arapça tilaveti (müziksiz). Çok ayetliyse uç uca. Çok uzunsa None (ney'e düşülür)."""
     sura, rng = key.split(":")
     a, _, b = rng.partition("-")
@@ -128,7 +132,51 @@ def recitation(key, out):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:a", "libmp3lame", "-q:a", "2", str(out)], check=True)
     else:
         out.write_bytes(parts[0].read_bytes())
-    return out if duration(out) <= MAX_RECITATION else None
+    return out if duration(out) <= (limit or MAX_RECITATION) else None
+
+
+def text_key(text):
+    """Ekrandaki ya da açıklamadaki kaynak satırından ayet anahtarı ("Tâhâ Suresi 25–26. ayet" -> "20:25-26"); yoksa None."""
+    import html as H
+    t = H.unescape(re.sub(r"<[^>]+>", " ", text or ""))
+    names = {c["translated_name"]["name"]: c["id"] for c in R.cached("chapters_tr.json", "https://api.quran.com/api/v4/chapters?language=tr")["chapters"]}
+    alt = "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+    m = re.search(rf"({alt}) Suresi (\d+)(?:\s*[–-]\s*(\d+))?\. ayet", t)
+    return f"{names[m[1]]}:{m[2]}" + (f"-{m[3]}" if m[3] else "") if m else None
+
+
+def _join(parts, out, gap=0.4):
+    ins, fc = [], ""
+    for i, f in enumerate(parts):
+        ins += ["-i", str(f)]
+        fc += f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,apad=pad_dur={gap}[a{i}];"
+    fc += "".join(f"[a{i}]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=0:a=1[a]"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", fc, "-map", "[a]", "-c:a", "libmp3lame", "-q:a", "2", str(out)], check=True)
+    return out
+
+
+def ayet_audio(key, out, limit):
+    """12-31: ayet videosunun sesi (müzik yok). Besmele + tilavet; tilavet `limit` sn'yi aşarsa yalnız Besmele.
+    Tevbe (9) Besmelesiz; Fâtiha 1. ayetten başlıyorsa Besmele zaten ayetin kendisi. Ses kalmazsa 1 sn sessizlik."""
+    sura, rng = key.split(":")
+    first = int(rng.partition("-")[0])
+    besmele = int(sura) != 9 and not (int(sura) == 1 and first == 1)
+    parts = []
+    if besmele:
+        b = out.parent / "tilavet-001001.mp3"
+        if not b.exists():
+            req = urllib.request.Request(f"{RECITER}/001001.mp3", headers={"User-Agent": "hakyol.app"})
+            b.write_bytes(urllib.request.urlopen(req, timeout=60).read())
+        parts.append(b)
+    til = recitation(key, out.with_name(out.stem + "-ayet.mp3"), limit)
+    if til:
+        parts.append(til)
+    if not parts:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", "1",
+                        "-c:a", "libmp3lame", "-q:a", "2", str(out)], check=True)
+        return out
+    print("ses:", key, "besmele" if besmele else "", "tilavet" if til else "(tilavet uzun, yalnız besmele)")
+    return _join(parts, out)
 
 
 def reel_recited(jpg, mp4, audio):

@@ -202,8 +202,9 @@ def old_reel(item, mp4):
     R.shoot(item["cards"][0], jpg, story=True)
     # Tilavet denemesi (11-15, kullanıcı onayı): ayet kartlarında ney yerine Arapça tilavet;
     # hadis ve dualarda ney kalır (öyle önerildi). Tilavet 60 sn'yi aşarsa ney.
-    key = PL.verse_key(item["caption"]) if not any(w in item["caption"] for w in ("Kırk Hadis", "Kur'an'daki dualar")) else None
-    audio = PL.recitation(key, OUT / f"{item['id']}-tilavet.mp3") if key else None
+    # 12-31 kullanıcı: ayetli videoda müzik yok (Kur'an'daki dualar da ayet): Besmele + tilavet, uzunsa yalnız Besmele.
+    key = PL.verse_key(item["caption"]) if "Kırk Hadis" not in item["caption"] else None
+    audio = PL.ayet_audio(key, OUT / f"{item['id']}-ses.mp3", PL.MAX_CARD) if key else None
     if audio:
         print("tilavet", key, PL.reel_recited(jpg, mp4, audio), "sn")
     else:

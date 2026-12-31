@@ -566,10 +566,15 @@ def main():
     shoot(body, OUT / f"{name}.jpg", story=True)
     # 12-23 kullanıcı: lacivert sabit kart bitti; hikâyeler (ve 10 sn'ye sığan gönderiler) hareketli cami/su/doğa
     # zemininde (sky.py, bulk reels ile aynı katman yöntemi). Uzun gönderi sabit kartta kalır (zemin yeşil).
+    # 12-31 kullanıcı: ayetli videoda müzik yok -> Besmele + tilavet (places.ayet_audio); hadis kartında ney kalır.
+    key = places.text_key(body)
+    audio = places.ayet_audio(key, OUT / f"{name}-ses.mp3", places.MAX_CARD) if key else None
     if "--story" in sys.argv or secs <= 10:
         import sky
         bg = sky.background(name, CACHE / "sky", ("cami", "su-", "doga", "v"))
-        sky.compose(bg, sky.card_layers(body, name), OUT / f"{name}.mp4", name, secs=10)
+        sky.compose(bg, sky.card_layers(body, name), OUT / f"{name}.mp4", name, secs=10, audio=audio)
+    elif audio:
+        places.reel_recited(OUT / f"{name}.jpg", OUT / f"{name}.mp4", audio)
     else:
         places.reel(OUT / f"{name}.jpg", OUT / f"{name}.mp4", secs=secs)
     print(name, OUT / f"{name}.mp4")
