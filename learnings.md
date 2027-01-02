@@ -1,31 +1,41 @@
-# Hakyol IG learnings (en son: 2027-01-01)
+# Hakyol IG learnings (en son: 2027-01-02)
 
 ## Doğrulanan
 - Takılma bimodal: reels ya ~1800+ ya <400; takılanda izleme süresi farkı yok (3-10 sn) -> sorun içerik değil dağıtım.
-- Zeminden bağımsız ~%13-20 taban takılma (son 7 gün %13 n=91; önceki 7 gün %19 n=133; 24 sa+, tanıtım/hediye hariç).
+- 12-22..12-30 arası zeminden bağımsız ~%13-20 taban takılma (24 sa+, tanıtım/hediye hariç).
 - Reels arası dakika ve tür (tekrar %21 n=38, single %16 n=152; 14 gün) takılmayı anlamlı değiştirmiyor.
-- Single büyük meal yazısı (24 Ara): izleme süresi medyanı 4.6 sn (sonra n=92) vs 4.7 (önce n=71) -> zarar yok.
+- Single büyük meal yazısı (24 Ara): izleme medyanı 4.6 sn (n=92) vs 4.7 (n=71) -> zarar yok.
 - Çıkarılan 7 zemin sonra hiç kullanılmadı (etiket hatası yok).
-- Tanıtımda ikinci gün (aynı video) çöküş: 2. gün 94, 80, 45 (n=3/3 çöktü); 1. gün 1134, 1434, 83, 1215 (3/4 iyi). Sürüm 3 ilk günü de çöktü (83).
-- Doğa-* zemin sağlam: 25 Ara+ single 24 sa+ 0/19 takılan (29 Ara+ n=10 yine 0).
+- Tanıtımda ikinci gün (aynı video) çöküş: 2. gün 94, 80, 45, 59 (n=4/4); 1. gün 3/4 iyi.
+- Doğa-* zemin sağlam (24 Ara+ single 0/19 takılan); doga-6 1 Oca 68 dahil çöküş dönemi bu kuralı geçersiz kılar.
 
 ## Test ediliyor
-- ACIL (31 Ara 16:07 -> 1 Oca 01:06): 9/9 normal reels <130 izlenme (7-15 sa yaşlı; 10:04 bg10 102 de). Zemin karışık (cami-8 x2, cami-7, bg08, v51665, v2208 x2, v18312, v51033) -> zemin değil, hesap/dağıtım düzeyi. 31 Ara hesap erişimi 7628 (önceki 18003, %42). Tanıtım 1330 ve sevdiğine dua 1517 (21:40) etkilenmedi; 00:41 dua 182 (6 sa). Neden bilinmiyor (belirsiz).
-- Cami-* zayıf: 24 Ara+ single 3/14 (%21) takılan; cami-2 en kötü (27 Ara 2/2, önceki 2/5). n küçük, hüküm yok.
-- Gökyüzü (bg): 24 Ara+ 4/9 takılan (bg05 2, bg10 1, bg04 1; bg03 iyi). Zemin bazında bak, n küçük.
-- Mixkit su (v*) 4/30 (%13), su-* 1/8; zayıf adaylar n<=6: v2186 (28 Ara 11:03 de takıldı), v51665, su-6; su-5 30 Ara 01:13 87 izl (n=1).
-- Saat 16/18 deneyi: 26-30 Ara 16:xx 5/5 ve 18:xx 5/5 iyi (1400-2900); 31 Ara ikisi de çöktü (125, 71) ama o gün tüm akşam çöktü -> saat/zemin etkisi ayrıştırılamaz; deney 1 Oca 23:59 biter.
-- Tanıtım ilk gün 1222/2.8 sn (29 Ara), 1330/3.7 sn (31 Ara, sürüm 5); ikinci gün 59 (30 Ara). Çöküş: 5/5 ikinci gün + sürüm 3 ilk gün. Link dokunuşu 0 (31 Ara).
-- Hediye: 118,71,65,60 (22:00), 64 (31 Ara 12:05); saat değişimi kurtarmadı (n=1). Kurulum verisi yok; 3 Oca bitiş.
-- Meal değişimi (29 Ara 20:20): 30 Ara single izleme medyanı 4.7 sn (n=16) vs 24-29 Ara 4.6 (n=78), zarar yok; izlenme olgunlaşmadı.
-- Kuyruk 1 Oca 41 öğe (~2.2 gün) -> 25 Ara tipi kesinti riski, doldurulmazsa ~3 Oca biter.
-- Sevdiğine gönder dua (n=3): 1303 (129 beğeni, 6 kayıt, 2 paylaşım), 1517 (171 beğeni, 16 kayıt, 0 paylaşım), 182 (6 sa). Paylaşım/1000 erişim ~1,8 ve 0: hedef 1,5 üstünde değil net; n küçük. Çöküş döneminde bile 2/2 iyi.
+- ACİL HESAP ÇÖKÜŞÜ: 31 Ara 16:07'den beri 1 Oca 01:00 dahil her normal reels <160 (n=24, zemin/saat/tür karışık: single, cuma x6, hediye, tanıtım 1 Oca 41). 1 Oca: 20 reels toplam 2840 izlenme, medyan 65; hesap erişimi 3145 (önceki 7 gün medyanı 18003, %17). Neden bilinmiyor.
+- İstisna: "sevdiğine gönder" dua (21:40 ve 00:40 ek zincir) sağlam: 1660, 1488 (31 Ara-1 Oca 21:40), 1541 (2 Oca 00:40, 6 sa); 1 Oca 00:41 210 (tek düşük). Aynı saatlerde normal reels ~50-90. Ayrı workflow / farklı içerik kalıbı; neden belirsiz.
+- Olası nedenler (hiçbiri kanıtlı değil): (a) hesap düzeyi dağıtım kısıtı (tekrar/özgünlük, 2. kez paylaşılan ayetler, Diyanet meal değişimi sonrası aynı ayetlerin yeniden paylaşımı), (b) sevdiğine gönder dışındaki kartların ortak kalıbı, (c) geçici Instagram tarafı. Hesap Durumu (Account Status) ekranı elle kontrol edilmeli.
+- Kuyruk 2 Oca 31 öğe (~1.6 gün): 3-4 Oca boşalma riski; çöküş sürerken yeni içerik de görünmüyor.
+- Cami-* zayıf: 24 Ara+ single 3/14; çöküş öncesi sinyal; çöküş döneminde ayrıştırılamaz.
+- Saat 16/18 deneyi bitti (1 Oca 23:59): 26-30 Ara 10/10 iyi, 31 Ara-1 Oca ikisi de çöktü -> ayrıştırılamaz, sonuç yok.
+- Tanıtım: 1. gün 1222/2.8 sn (29 Ara), 1330/3.7 (31 Ara), 1 Oca (aynı sürüm 2. gün?) 41/5.4 sn; link dokunuşu 0.
+- Hediye (Ramazan ön duyuru): 118,71,65,60,64,65 (n=6+); saat değişimi kurtarmadı; kurulum verisi yok; 3 Oca bitiş.
+- Sevdiğine gönder (n=5): 1303, 1517, 182, 1660 dışında 1488, 1541 -> paylaşım ~0-3 / erişim ~1169, hedef 1,5/1000 belirsiz.
 
 ## Çürütülen
 - Reels arası dakika etkisi, tür farkı (fark yok).
 - "6 zemin %80 takılma" (gerçek %26, n=34).
 - "Ayetli tanıtım açılışı kalıcı kazanç": ilk gün 1434, tekrarda <100.
-- "Çıkarılan zeminlerin çıkarımı genel takılmayı düşürür": ilk ölçümde etki yoktu (%17 -> %15-17); son 7 gün %13 ama zayıf sinyal.
+- "Çıkarılan zeminlerin çıkarımı genel takılmayı düşürür": çöküşten önce %17 -> %11-13, ama çöküşle anlamsızlaştı.
+- "Meal değişimi izleme süresine zarar verir": zarar yok (4.6-4.7 sn).
+
+## 2027-01-02
+- Dün (1 Oca) 20 reels, 2840 izlenme (~7-23 sa, olgunlaşmamış ama 6 sa+ yaşlılar da <110); medyan 65. Hesap erişimi 3145 (%17).
+- 17 takılan 24 sa+ (son 3 gün): 31 Ara 16:07 sonrası tüm normal reels; öncesi yalnız bg10 x2, su-5, tanıtım, hediye.
+- Takipçi 820 (+3 / 1 gün); profil 16; link 0.
+- Cuma reels (6, 07:30-12:35) 42-66 izlenme: çöküş tür/zemin bağımsız.
+- Tanıtım 41 / 5.4 sn; hediye 65 / 3.2 sn; sevdiğine 1488 / 4.0 sn.
+- Yeni reels 2 Oca 00:04 57, 01:00 35 (5-6 sa): sürüyor.
+- Sevdiğine 00:40 (2 Oca) 1541 (6 sa): çöküşten muaf.
+- Kuyruk ~1.6 gün (31 öğe).
 
 ## 2027-01-01
 - Dün (31 Ara) 22 reels, 25387 izlenme (~30 sa); 8/18 normal reels <400 (16:07'den sonra hepsi). Hesap erişimi 7628 (%42).
@@ -76,10 +86,3 @@
 - Tanıtım sürüm 2 ikinci gün (26 Ara, aynı video): 46 izlenme, 7.5 sn, 5 beğeni; 25 Ara 1415 / 4.2 sn. Tekrar Instagram tarafından kısılmış olabilir (n=1).
 - Son 3 gün 24 sa+ takılan 7, 5'i cami-* (cami-4, 5, 6, 2, 1).
 - 12-09..12-23 verisinde çıkarılan 6 zemin %26 takılma (9/34), %80 değil; eski bulgu yeniden üretilemiyor.
-
-## 2026-12-26
-- Dün 9 reels (normal ~19), toplam 17422 izlenme (olgunlaşmamış), medyan 2058; hesap erişimi 6847 (önceki gün 16813).
-- Bulk zinciri 25 Ara 13:33'ten beri yok; 22:00 duyuru tek. Kullanıcıya push gönderildi.
-- 24 sa+ takılan dün yayınlananlarda yok; son 3 günde 11 takılan, hepsi 22-24 Ara, tek tek zemin.
-- Son 7 gün medyan 1813 (n=134) vs 1791 (n=129): düz. Takipçi 755 (+5), link dokunuşu 0.
-- Tanıtım 25 Ara 1358 / 4.1 sn / 87 beğeni.
